@@ -19,19 +19,19 @@
 <style id="theme-style">
 /* --- IDENTIDADE ROYAL NAVY (PREMIUM) --- */
 :root {
-    --bg-body: #F4F6F8; /* Cinza Gelo Corporativo */
-    --sidebar-bg: #1B365D; /* Azul Marinho Profundo */
+    --bg-body: #F4F6F8;
+    --sidebar-bg: #1B365D;
     --sidebar-text: #FFFFFF;
     --card-bg: #FFFFFF;
     --input-bg: #FCFCFC;
     --accent: #1B365D; 
-    --accent-gold: #DAA520; /* Dourado Premium */
+    --accent-gold: #DAA520;
     --text-main: #333333; 
     --text-light: #666666;
     --success: #10B981;
     --danger: #EF4444;
     --warning: #F59E0B;
-    --priority: #0047AB; /* Azul Neon Escuro para Prioridade */
+    --priority: #0047AB;
     --radius: 8px;
     --shadow: 0 4px 20px rgba(0,0,0,0.08);
     --font-main: 'Lato', sans-serif;
@@ -557,7 +557,6 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 </div>
 
 <script>
-// --- BANCO DE DADOS & ESTADO ---
 // --- CONFIGURAÇÃO DO FIREBASE (NUVEM) ---
 const firebaseConfig = {
   apiKey: "AIzaSyA_0uo1wwpSm_jpd4jf5b6iq6yXBc_y37Y",
@@ -568,7 +567,6 @@ const firebaseConfig = {
   appId: "1:288860885803:web:72ce1b2e5809edfb822b6e"
 };
 
-// Inicializa o Banco de Dados do Google
 firebase.initializeApp(firebaseConfig);
 const firestore = firebase.firestore();
 const dbNuvem = firestore.collection("AvanteApp").doc("DadosPrincipais");
@@ -594,16 +592,15 @@ const TITLES = {dashboard:'Visão Geral', agenda:'Agenda', mentoradas:'Mentorada
 // VARIAVEIS GLOBAIS
 let agendaView='dia'; 
 let dashView='dia';
-let agendaDate=new Date(); // Data da Agenda Principal
+let agendaDate=new Date(); 
 let currentMentoraId=null;
 let currentEtapaIdx=null;
 let currentMesJornada=1;
 let finMes = new Date().getMonth(); 
 let finAno = new Date().getFullYear();
     
-// --- MÁSCARAS DE FORMATAÇÃO (CPF, TELEFONE E MOEDA) ---
+// --- MÁSCARAS ---
 function aplicarMascaras() {
-    // Máscara de CPF (Mentoradas)
     const cpfInput = document.getElementById('m-cpf');
     if(cpfInput) {
         cpfInput.addEventListener('input', function(e) {
@@ -614,8 +611,6 @@ function aplicarMascaras() {
             e.target.value = v;
         });
     }
-
-    // Máscara de Telefone (Mentoradas e Colaboradores)
     ['m-tel', 'c-tel'].forEach(id => {
         const telInput = document.getElementById(id);
         if(telInput) {
@@ -629,7 +624,6 @@ function aplicarMascaras() {
     });
 }    
 
-// --- FUNÇÕES AUXILIARES ---
 function getNomeCurto(nome){
     if(!nome) return '';
     const p = nome.trim().split(/\s+/);
@@ -660,21 +654,16 @@ window.onload = async function() {
     }, 1000);
     
     aplicarMascaras();
-    
-    // Aviso de carregamento para a cliente
     document.getElementById('page-title').innerText = "Sincronizando Nuvem... ☁️";
 
     try {
-        // Tenta puxar os dados do Firebase
         const snapshot = await dbNuvem.get();
-        
         if(snapshot.exists) {
-            db = snapshot.data(); // Atualiza o sistema com os dados da nuvem
+            db = snapshot.data(); 
         } else {
-            await dbNuvem.set(db); // Cria o primeiro registro vazio se não existir
+            await dbNuvem.set(db); 
         }
         
-        // Renderiza tudo na tela após carregar
         document.getElementById('page-title').innerText = "Visão Geral";
         renderCategorias();
         const fa = document.getElementById('fin-filtro-ano');
@@ -685,7 +674,7 @@ window.onload = async function() {
         nav('dashboard'); 
         
     } catch(e) {
-        alert("⚠️ ERRO DO GOOGLE: " + e.message);
+        alert("⚠️ ERRO DE CONEXÃO: " + e.message);
     }
 };
 
@@ -725,17 +714,17 @@ function nav(tabId){
     else if(tabId==='config') renderCategorias();
 }
 
+// AUDITORIA: Salva apenas no Firebase (Proteção para 1000 pacientes sem crash de memória)
 async function saveDB(){ 
     try {
-        // Envia os dados para a nuvem do Firebase
         await dbNuvem.set(db);
-        
-        // Faz um backup local de segurança
-        localStorage.setItem('avante_db_backup', JSON.stringify(db)); 
-        
         updateCurrentView(); 
     } catch (e) {
-        alert("⚠️ Erro de conexão! Não foi possível salvar na nuvem. Detalhe: " + e.message);
+        if(e.message.includes('exceeds the maximum') || e.code === 'resource-exhausted') {
+            alert("⚠️ ALERTA DE MEMÓRIA: A nuvem atingiu o limite de fotos. Por favor, limpe fotos muito antigas.");
+        } else {
+            alert("⚠️ Erro ao sincronizar: " + e.message);
+        }
     }
 } 
 
@@ -828,7 +817,9 @@ function renderAgenda(cid, view, dateContext){
     
     const s=document.getElementById('ag-mentorada-select'); 
     if(s && db.mentoradas.length > 0 && s.options.length <= 1) {
-        s.innerHTML='<option value="">(Pessoal / Manual)</option>'+db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
+        // ORDEM ALFABÉTICA NO DROPDOWN DA AGENDA
+        const sortedMent = db.mentoradas.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+        s.innerHTML='<option value="">(Pessoal / Manual)</option>'+sortedMent.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
     }
 }
 
@@ -1014,7 +1005,11 @@ function renderDashboard(){
 function renderMentoradas(){
     const removeAcentos = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const t = removeAcentos(document.getElementById('busca-mentorada').value.toLowerCase()); 
-    const filtered = db.mentoradas.filter(m => removeAcentos(m.nome.toLowerCase()).includes(t));
+    
+    // ORDEM ALFABÉTICA NAS MENTORADAS (A a Z)
+    const filtered = db.mentoradas
+        .filter(m => removeAcentos(m.nome.toLowerCase()).includes(t))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
     
     const c = document.getElementById('lista-mentoradas'); 
     
@@ -1035,9 +1030,11 @@ function renderMentoradas(){
         }).join('');
     }
 
+    const sortedAllMent = db.mentoradas.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+
     document.getElementById('m-categoria').innerHTML=db.categorias.map(cat=>`<option value="${cat.nome}">${cat.nome}</option>`).join('');
     const selFin = document.getElementById('fin-mentorada');
-    if(selFin) selFin.innerHTML = '<option value="">-- Nenhuma (Despesa Geral) --</option>' + db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
+    if(selFin) selFin.innerHTML = '<option value="">-- Nenhuma (Despesa Geral) --</option>' + sortedAllMent.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
 }
 
 function salvarMentorada(){
@@ -1072,7 +1069,11 @@ function delMent(id){ if(confirm("Excluir?")){ db.mentoradas=db.mentoradas.filte
 
 function renderColaboradores(){ 
     const c=document.getElementById('lista-colaboradores-cards'); if(!c)return; 
-    c.innerHTML = db.colaboradores.map(col => {
+    
+    // ORDEM ALFABÉTICA COLABORADORES
+    const sortedColabs = db.colaboradores.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+
+    c.innerHTML = sortedColabs.map(col => {
         return `<div class="mentorada-card"><div class="mentorada-info"><img src="${col.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${col.nome}</h5><small>${col.cargo}</small></div></div><div><button class="btn btn-small" onclick="editColab('${col.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delColab('${col.id}')"><i class="fas fa-trash"></i></button></div></div>`; 
     }).join('');
 }
@@ -1080,6 +1081,7 @@ function renderColaboradores(){
 function editColab(id){ const c=db.colaboradores.find(x=>x.id===id); document.getElementById('c-id').value=c.id; document.getElementById('c-nome').value=c.nome; document.getElementById('c-cargo').value=c.cargo; document.getElementById('c-nasc').value=c.nasc; document.getElementById('c-tel').value=c.tel; document.getElementById('c-end').value=c.end; document.getElementById('c-preview-img').src=c.foto||''; openModal('modalColaborador'); }
 function delColab(id){ if(confirm("Excluir?")){ db.colaboradores=db.colaboradores.filter(x=>x.id!==id); saveDB(); renderColaboradores(); } }
 
+// AUDITORIA: Compressão Severa para suportar 1000 fotos sem travar o Google
 function previewFoto(p){ 
     const f = document.getElementById(`${p}-foto-input`).files[0];
     if(!f) return;
@@ -1088,13 +1090,13 @@ function previewFoto(p){
         const img = new Image();
         img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 250; 
+            const MAX_WIDTH = 120; // Reduzido para ficar levíssimo na nuvem
             const scaleSize = MAX_WIDTH / img.width;
             canvas.width = MAX_WIDTH;
             canvas.height = img.height * scaleSize;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            document.getElementById(`${p}-preview-img`).src = canvas.toDataURL('image/jpeg', 0.7);
+            document.getElementById(`${p}-preview-img`).src = canvas.toDataURL('image/jpeg', 0.5); // Compressão forte
         };
         img.src = e.target.result;
     }; 
@@ -1109,7 +1111,7 @@ function addFotoConquista(){
         const img = new Image();
         img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 600; 
+            const MAX_WIDTH = 400; 
             const scaleSize = MAX_WIDTH / img.width;
             canvas.width = MAX_WIDTH;
             canvas.height = img.height * scaleSize;
@@ -1117,7 +1119,7 @@ function addFotoConquista(){
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
             
             const m = db.mentoradas.find(x => x.id === currentMentoraId); 
-            m.jornada[currentEtapaIdx].meses[currentMesJornada].fotos.push(canvas.toDataURL('image/jpeg', 0.8)); 
+            m.jornada[currentEtapaIdx].meses[currentMesJornada].fotos.push(canvas.toDataURL('image/jpeg', 0.5)); 
             saveDB(); 
             renderGaleriaEtapa(m.jornada[currentEtapaIdx].meses[currentMesJornada].fotos);
         };
@@ -1135,7 +1137,12 @@ function renderCharts(){
     window.ch2=new Chart(c2,{type:'doughnut',data:{labels:ETAPAS_INFO.map(e=>e.nome),datasets:[{label:'Nível',data:funnel,backgroundColor:['#CD7F32','#C0C0C0','#FFD700','#00BFFF','#1a1a1a']}]}});
 }
 
-function renderJornadaSelect(){ document.getElementById('select-jornada-mentorada').innerHTML='<option value="">Selecione...</option>'+db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join(''); document.getElementById('painel-jornada').classList.add('hidden'); }
+function renderJornadaSelect(){ 
+    // ORDEM ALFABÉTICA NO DROPDOWN DA JORNADA
+    const sortedMent = db.mentoradas.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+    document.getElementById('select-jornada-mentorada').innerHTML='<option value="">Selecione...</option>'+sortedMent.map(m=>`<option value="${m.id}">${m.nome}</option>`).join(''); 
+    document.getElementById('painel-jornada').classList.add('hidden'); 
+}
 function carregarJornada(){ const id=document.getElementById('select-jornada-mentorada').value; if(!id)return; currentMentoraId=id; document.getElementById('painel-jornada').classList.remove('hidden'); const m=db.mentoradas.find(x=>x.id===id); for(let i=0;i<5;i++){ const st=m.jornada?m.jornada[i]:null, btn=document.querySelectorAll('.stage-btn')[i], mk=document.getElementById(`marker-${i}`); btn.classList.remove('active-stage'); mk.style.display='none'; if(st&&(st.status==='concluido'||st.status==='iniciado')){ btn.classList.add('active-stage'); mk.style.display='block'; } } }
 function abrirEtapa(idx){ currentEtapaIdx=idx; currentMesJornada=1; const m=db.mentoradas.find(x=>x.id===currentMentoraId); if(!m.jornada)m.jornada={}; if(!m.jornada[idx])m.jornada[idx]={status:'pendente',meses:{}}; document.getElementById('etapa-titulo-modal').innerText=ETAPAS_INFO[idx].nome.toUpperCase(); const st=m.jornada[idx], bg=document.getElementById('etapa-status-badge'); bg.innerText=st.status.toUpperCase(); bg.style.background=st.status==='concluido'?'var(--success)':'#ccc'; mudarMesEtapa(1); openModal('modalEtapa'); }
 function mudarMesEtapa(mes){ currentMesJornada=mes; document.querySelectorAll('.month-tab').forEach(t=>t.classList.remove('active')); document.getElementById(`tab-mes-${mes}`).classList.add('active'); const m=db.mentoradas.find(x=>x.id===currentMentoraId), et=m.jornada[currentEtapaIdx]; if(!et.meses[mes])et.meses[mes]={subtitulo:'',tarefas:[],feedback:'',fotos:[]}; const d=et.meses[mes]; document.getElementById('etapa-subtitulo').value=d.subtitulo||''; document.getElementById('etapa-feedback').value=d.feedback||''; renderTarefas(d.tarefas); renderGaleriaEtapa(d.fotos); }
@@ -1185,11 +1192,16 @@ function renderFinanceiro(){
     const l = document.getElementById('lista-financeiro'); 
     let r=0, d=0;
     
+    // ORDEM DECRESCENTE DE DATA NO FINANCEIRO
     const filtered = db.financeiro.filter(f => { 
-        const dataStr = f.vencimento ? f.vencimento + 'T12:00:00' : new Date(f.id).toISOString();
+        const dataStr = f.vencimento ? f.vencimento + 'T12:00:00' : new Date(parseInt(f.id)).toISOString();
         const data = new Date(dataStr); 
         return data.getMonth() === finMes && data.getFullYear() === finAno; 
-    }).sort((a,b)=>new Date(b.vencimento||0)-new Date(a.vencimento||0));
+    }).sort((a,b) => {
+        const dataB = new Date(b.vencimento ? b.vencimento + 'T12:00:00' : parseInt(b.id));
+        const dataA = new Date(a.vencimento ? a.vencimento + 'T12:00:00' : parseInt(a.id));
+        return dataB - dataA;
+    });
 
     l.innerHTML = filtered.map(f => {
         const v = parseFloat(f.valor); 
@@ -1220,7 +1232,7 @@ function salvarFinanceiro(){
     if(valor) valor = valor.replace(',', '.');
 
     if(desc && valor && !isNaN(valor)){ 
-        const f = {id:id?parseInt(id):Date.now(), desc, valor: parseFloat(valor).toFixed(2), tipo, vencimento, metodo, mentoradaId};
+        const f = {id:id?parseInt(id):Date.now().toString(), desc, valor: parseFloat(valor).toFixed(2), tipo, vencimento, metodo, mentoradaId};
         if(id){ const idx=db.financeiro.findIndex(x=>x.id==id); db.financeiro[idx]=f; } else db.financeiro.push(f);
         saveDB(); 
         limparForm('modalFinanceiro');
@@ -1231,14 +1243,14 @@ function salvarFinanceiro(){
     }
 }
     
-function editFin(id){ const f=db.financeiro.find(x=>x.id===id); document.getElementById('fin-id').value=f.id; document.getElementById('fin-desc').value=f.desc; document.getElementById('fin-valor').value=f.valor; document.getElementById('fin-tipo').value=f.tipo; document.getElementById('fin-vencimento').value=f.vencimento; document.getElementById('fin-metodo').value=f.metodo; document.getElementById('fin-mentorada').value=f.mentoradaId; openModal('modalFinanceiro'); }
-function delFin(id){ if(confirm("Excluir lançamento?")){ db.financeiro=db.financeiro.filter(x=>x.id!==id); saveDB(); renderFinanceiro(); } }
+function editFin(id){ const f=db.financeiro.find(x=>x.id==id); document.getElementById('fin-id').value=f.id; document.getElementById('fin-desc').value=f.desc; document.getElementById('fin-valor').value=f.valor; document.getElementById('fin-tipo').value=f.tipo; document.getElementById('fin-vencimento').value=f.vencimento; document.getElementById('fin-metodo').value=f.metodo; document.getElementById('fin-mentorada').value=f.mentoradaId; openModal('modalFinanceiro'); }
+function delFin(id){ if(confirm("Excluir lançamento?")){ db.financeiro=db.financeiro.filter(x=>x.id!=id); saveDB(); renderFinanceiro(); } }
 function gerarRelatorioFinanceiroPDF(){
     const { jsPDF } = window.jspdf; const doc = new jsPDF();
     doc.setFontSize(22); doc.setTextColor(27, 54, 93); doc.text("AVANTE MENTORIA", 14, 20);
     doc.setFontSize(10); doc.setTextColor(100); doc.text("Relatório Financeiro Mensal", 14, 26);
     doc.line(14, 30, 196, 30);
-    const rows = db.financeiro.filter(f => { const d=new Date(f.vencimento||f.id); return d.getMonth()===finMes && d.getFullYear()===finAno; }).map(f => [
+    const rows = db.financeiro.filter(f => { const d=new Date(f.vencimento||parseInt(f.id)); return d.getMonth()===finMes && d.getFullYear()===finAno; }).map(f => [
         f.vencimento?f.vencimento.split('-').reverse().join('/'):'-', f.desc, f.mentoradaId?(db.mentoradas.find(m=>m.id===f.mentoradaId)?.nome||'-'):'Geral', f.metodo||'-', f.tipo.toUpperCase(), `R$ ${parseFloat(f.valor).toFixed(2)}`
     ]);
     doc.autoTable({ head: [['Data', 'Descrição', 'Pessoa', 'Método', 'Tipo', 'Valor']], body: rows, startY: 35, theme: 'striped', headStyles: { fillColor: [27, 54, 93] } });
@@ -1249,7 +1261,7 @@ function renderCategorias(){ const l=document.getElementById('lista-categorias')
 function addCategoria(){ const n=document.getElementById('nova-cat-nome').value, c=document.getElementById('nova-cat-cor').value; if(n){ db.categorias.push({nome:n,cor:c}); saveDB(); renderCategorias(); document.getElementById('nova-cat-nome').value=''; } }
 function delCategoria(i){ db.categorias.splice(i,1); saveDB(); renderCategorias(); }
 function mudarSenha(){ const s=document.getElementById('nova-senha').value; if(s){ db.pass=s; saveDB(); alert('Senha alterada!'); document.getElementById('nova-senha').value=''; } }
-function backupDados(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"})); a.download="backup_avante_v11.json"; a.click(); }
+function backupDados(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"})); a.download="backup_avante_nuvem.json"; a.click(); }
 function restaurarBackup(){
     const f = document.getElementById('backup-upload').files[0];
     if(!f) return;
@@ -1257,15 +1269,16 @@ function restaurarBackup(){
     r.onload = function(e){
         try {
             const d = JSON.parse(e.target.result);
-            if(confirm("Isso substituirá todos os dados atuais. Confirmar?")){
-                localStorage.setItem('avante_db_v11', JSON.stringify(d));
+            if(confirm("Isso substituirá os dados da nuvem por este arquivo. Confirmar?")){
+                db = d;
+                saveDB();
                 location.reload();
             }
         } catch(err){ alert('Erro ao restaurar arquivo. Certifique-se que é um backup válido.'); }
     };
     r.readAsText(f);
 }
-function resetarSistema(){ if(confirm("APAGAR TUDO?")) { localStorage.removeItem('avante_db_v11'); location.reload(); } }
+function resetarSistema(){ if(confirm("APAGAR TUDO DA NUVEM? Esta ação não tem volta.")) { db={mentoradas:[],colaboradores:[],categorias:[{nome:'Carreira',cor:'#1B365D'}],agenda:[],financeiro:[],bloqueios:[],pass:'1234'}; saveDB(); location.reload(); } }
 </script>
 </body>
 </html>
