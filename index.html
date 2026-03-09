@@ -95,7 +95,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-/* AGENDA - FIX: Overflow Visible para Menu aparecer */
+/* AGENDA */
 .view-controls { display: flex; background: #eee; border-radius: 30px; padding: 4px; margin-left: 15px; }
 .view-btn { background: transparent; border: none; padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: 0.2s; }
 .view-btn.active { background: var(--accent); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
@@ -117,7 +117,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 .week-header { text-align: center; font-weight: 700; color: var(--text-main); border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
 .week-card { background: #f9f9f9; padding: 10px; border-radius: 6px; border-left: 4px solid var(--accent); margin-bottom: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.1s; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: relative; overflow: visible; }
 
-.timeline-container { background: white; border-radius: 12px; border: 1px solid #eee; overflow: visible; margin-top: 15px; padding-bottom: 100px; } /* Padding bottom extra para menu nao cortar no fim */
+.timeline-container { background: white; border-radius: 12px; border: 1px solid #eee; overflow: visible; margin-top: 15px; padding-bottom: 100px; } 
 .timeline-row { display: flex; border-bottom: 1px solid #eee; min-height: auto; transition: 0.1s; align-items: stretch; cursor: pointer; position: relative; overflow: visible; }
 .timeline-row:hover { background: #fcfcfc; }
 .timeline-row.blocked-row { background: #ffebeb; cursor: not-allowed; pointer-events: none; }
@@ -134,7 +134,6 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 .mentorada-info { display: flex; align-items: center; gap: 15px; }
 .mentorada-img { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; background: #eee; border: 2px solid var(--accent); }
 .badge-cat { padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; color: white; text-transform: uppercase; margin-left: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-/* ALERTA SUMIDA */
 .status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 5px; }
 .status-sumida { background-color: var(--danger); border: 2px solid white; box-shadow: 0 0 0 1px var(--danger); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
@@ -638,7 +637,6 @@ function getNomeCurto(nome){
     return `${p[0]} ${p[p.length-1]}`;
 }
 
-// CORREÇÃO CRÍTICA: Ajusta data para fuso horário local e evita sumiço de eventos
 function getSafeDateISO(date) {
     const offset = date.getTimezoneOffset();
     const local = new Date(date.getTime() - (offset * 60 * 1000));
@@ -670,7 +668,6 @@ window.onload = async function() {
         // Tenta puxar os dados do Firebase
         const snapshot = await dbNuvem.get();
         
-        // CORREÇÃO AQUI: snapshot.exists sem os parênteses!
         if(snapshot.exists) {
             db = snapshot.data(); // Atualiza o sistema com os dados da nuvem
         } else {
@@ -710,7 +707,6 @@ function nav(tabId){
     if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
     document.querySelector('.mobile-overlay').classList.remove('open');
     
-    // FIX: Sincronização e Renderização Garantida
     if(tabId==='dashboard'){ 
         renderDashboard(); 
         renderAgenda('dash-calendar-container', dashView, new Date()); 
@@ -721,7 +717,7 @@ function nav(tabId){
     }
     else if(tabId==='mentoradas') {
         renderMentoradas();
-        renderCharts(); // FIX: Call charts strictly on nav load to prevent flickering during search
+        renderCharts(); 
     }
     else if(tabId==='colaboradores') renderColaboradores();
     else if(tabId==='jornada') renderJornadaSelect(); 
@@ -796,7 +792,6 @@ function renderAgenda(cid, view, dateContext){
         for(let i=1;i<=dim;i++){
             const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
             const block=db.bloqueios.find(b=>b.data===iso); 
-            // FIX: Filtro direto sem conversão UTC maluca
             const evts=db.agenda.filter(a=>a.data===iso); 
             const isToday=(iso===getSafeDateISO(new Date()));
             const clickAction = block ? '' : `onclick="verDiaDetalhe('${iso}')"`;
@@ -808,24 +803,22 @@ function renderAgenda(cid, view, dateContext){
         htmlBuffer='<div class="week-view-container">';
         for(let i=0;i<7;i++){
             let curr=new Date(start); curr.setDate(start.getDate()+i); 
-            const iso=getSafeDateISO(curr); // FIX: Data segura
+            const iso=getSafeDateISO(curr); 
             const block=db.bloqueios.find(b=>b.data===iso);
             const evts=db.agenda.filter(a=>a.data===iso).sort((a,b)=>a.hora.localeCompare(b.hora));
             const colClick = block ? '' : `onclick="novoAgendamento('${iso}')"`;
-            // FIX: Pass 'cid' to generate unique IDs
             htmlBuffer+=`<div class="week-col ${block?'blocked-col':''}" ${colClick}><div class="week-header">${curr.getDate()}/${curr.getMonth()+1}</div>
             ${evts.map(e=>`<div class="week-card" onclick="event.stopPropagation();" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'#ffffff')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'none'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'0 2px 5px rgba(0,0,0,0.05)'};">${getEventCardContent(e, cid)}</div>`).join('')}</div>`;
         }
         htmlBuffer+='</div>';
     } else {
-        const iso=getSafeDateISO(dateContext); // FIX: Data segura
+        const iso=getSafeDateISO(dateContext);
         const block=db.bloqueios.find(b=>b.data===iso);
         htmlBuffer='<div class="timeline-container">';
         for(let hh=0;hh<=23;hh++){
             const hstr=String(hh).padStart(2,'0'); const evts=db.agenda.filter(a=>a.data===iso && a.hora.startsWith(hstr));
             const rowClass = block ? 'blocked-row' : (evts.length>0?'expanded':'compact');
             const rowClick = (!block && evts.length===0) ? `onclick="novoAgendamento('${iso}','${hstr}:00')"` : '';
-            // FIX: Pass 'cid' to generate unique IDs
             htmlBuffer+=`<div class="timeline-row ${rowClass}" ${rowClick}><div class="time-label">${hstr}:00</div><div class="events-track">${evts.map(e=>`<div class="event-card-time" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'white')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'1px solid #eee'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'none'};">${getEventCardContent(e, cid)}</div>`).join('')}</div></div>`;
         }
         htmlBuffer+='</div>';
@@ -839,7 +832,6 @@ function renderAgenda(cid, view, dateContext){
     }
 }
 
-// FIX: Added 'cid' to generate unique IDs and prevent duplicate ID bug in Agenda/Home
 function getEventCardContent(e, cid){
     let title = e.titulo;
     if(e.mentoradaId){ 
@@ -891,7 +883,6 @@ function enviarWhatsApp(tel, texto) {
     window.open(url, '_blank');
 }
 
-// FIX: Menu flutuante inteligente
 function toggleActionMenu(e, id){ 
     e.stopPropagation(); 
     document.querySelectorAll('.menu-dropdown.show').forEach(m => {
@@ -899,7 +890,6 @@ function toggleActionMenu(e, id){
     });
     const menu = document.getElementById(`menu-${id}`);
     if(menu) {
-        // Cálculo de posição para subir se não couber
         const btn = e.currentTarget; 
         const rect = btn.getBoundingClientRect();
         const spaceBelow = window.innerHeight - rect.bottom;
@@ -935,7 +925,6 @@ function novoAgendamento(date, time='08:00'){
     document.getElementById('ag-prioridade').checked=false; 
     document.getElementById('ag-cor').value=''; 
     
-    // CORREÇÃO: Se não tiver mentoradas, abre o campo manual direto
     if(db.mentoradas.length === 0) {
         document.getElementById('ag-mentorada-select').style.display='none'; 
         document.getElementById('ag-titulo-manual').style.display='block';
@@ -1026,25 +1015,29 @@ function renderMentoradas(){
     const removeAcentos = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const t = removeAcentos(document.getElementById('busca-mentorada').value.toLowerCase()); 
     const filtered = db.mentoradas.filter(m => removeAcentos(m.nome.toLowerCase()).includes(t));
-    c.innerHTML = filtered.map(m => {
-        let cat=db.categorias.find(x=>x.nome===m.categoria)||{cor:'#ccc',nome:''}, emoji='';
-        if(m.jornada)for(let i=4;i>=0;i--)if(m.jornada[i]&&(m.jornada[i].status==='iniciado'||m.jornada[i].status==='concluido')){emoji=ETAPAS_INFO[i].emoji;break;}
-        
-        let sumidaAlert = '';
-        if(m.sessoes && m.sessoes.length > 0){
-            const lastSessao = new Date(m.sessoes[m.sessoes.length-1].data);
-            const diffTime = Math.abs(new Date() - lastSessao);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-            if(diffDays > 30) sumidaAlert = '<span class="status-dot status-sumida" title="Alerta: Sem sessão há mais de 30 dias!"></span>';
-        }
+    
+    const c = document.getElementById('lista-mentoradas'); 
+    
+    if(c) {
+        c.innerHTML = filtered.map(m => {
+            let cat=db.categorias.find(x=>x.nome===m.categoria)||{cor:'#ccc',nome:''}, emoji='';
+            if(m.jornada)for(let i=4;i>=0;i--)if(m.jornada[i]&&(m.jornada[i].status==='iniciado'||m.jornada[i].status==='concluido')){emoji=ETAPAS_INFO[i].emoji;break;}
+            
+            let sumidaAlert = '';
+            if(m.sessoes && m.sessoes.length > 0){
+                const lastSessao = new Date(m.sessoes[m.sessoes.length-1].data);
+                const diffTime = Math.abs(new Date() - lastSessao);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+                if(diffDays > 30) sumidaAlert = '<span class="status-dot status-sumida" title="Alerta: Sem sessão há mais de 30 dias!"></span>';
+            }
 
-        return `<div class="mentorada-card"><div class="mentorada-info"><img src="${m.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${m.nome} ${emoji} ${sumidaAlert}</h5><small>${m.tel}</small></div></div><div><span class="badge-cat" style="background:${cat.cor}">${cat.nome}</span><button class="btn btn-small" onclick="editMent('${m.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delMent('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`;
-    }).join('');
+            return `<div class="mentorada-card"><div class="mentorada-info"><img src="${m.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${m.nome} ${emoji} ${sumidaAlert}</h5><small>${m.tel}</small></div></div><div><span class="badge-cat" style="background:${cat.cor}">${cat.nome}</span><button class="btn btn-small" onclick="editMent('${m.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delMent('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`;
+        }).join('');
+    }
 
-    document.getElementById('m-categoria').innerHTML=db.categorias.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('');
+    document.getElementById('m-categoria').innerHTML=db.categorias.map(cat=>`<option value="${cat.nome}">${cat.nome}</option>`).join('');
     const selFin = document.getElementById('fin-mentorada');
     if(selFin) selFin.innerHTML = '<option value="">-- Nenhuma (Despesa Geral) --</option>' + db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
-    // FIX: RenderCharts removed from here to prevent flickering on keyup
 }
 
 function salvarMentorada(){
@@ -1054,8 +1047,8 @@ function salvarMentorada(){
         saveDB(); 
         limparForm('modalMentorada');
         closeModal('modalMentorada'); 
-        alert("✨ Mentorada salva com sucesso!"); // Feedback visual
-        renderMentoradas(); // Força a atualização da lista na hora
+        alert("✨ Mentorada salva com sucesso!"); 
+        renderMentoradas(); 
     } else {
         alert("⚠️ O nome da mentorada é obrigatório.");
     }
@@ -1068,7 +1061,7 @@ function salvarColaborador(){
         saveDB(); 
         closeModal('modalColaborador'); 
         renderColaboradores(); 
-        alert("👤 Colaborador salvo com sucesso!"); // Feedback visual
+        alert("👤 Colaborador salvo com sucesso!"); 
     } else {
         alert("⚠️ O nome do colaborador é obrigatório.");
     }
@@ -1086,22 +1079,7 @@ function renderColaboradores(){
 
 function editColab(id){ const c=db.colaboradores.find(x=>x.id===id); document.getElementById('c-id').value=c.id; document.getElementById('c-nome').value=c.nome; document.getElementById('c-cargo').value=c.cargo; document.getElementById('c-nasc').value=c.nasc; document.getElementById('c-tel').value=c.tel; document.getElementById('c-end').value=c.end; document.getElementById('c-preview-img').src=c.foto||''; openModal('modalColaborador'); }
 function delColab(id){ if(confirm("Excluir?")){ db.colaboradores=db.colaboradores.filter(x=>x.id!==id); saveDB(); renderColaboradores(); } }
-function saveDB(){ 
-    try {
-        localStorage.setItem('avante_db_v11', JSON.stringify(db)); 
-        updateCurrentView(); 
-    } catch (e) {
-        if (e.name === 'QuotaExceededError' || e.message.includes('quota')) {
-            alert("⚠️ ERRO: O limite de memória do navegador foi atingido. Tente remover algumas fotos antigas.");
-            // Remove o último item que causou o estouro da memória para não travar o app
-            db.mentoradas.pop(); 
-        } else {
-            alert("⚠️ Erro ao salvar os dados: " + e.message);
-        }
-    }
-}
-    
-// --- COMPRESSÃO DE FOTOS (PREPARO PARA FIREBASE) ---
+
 function previewFoto(p){ 
     const f = document.getElementById(`${p}-foto-input`).files[0];
     if(!f) return;
@@ -1169,28 +1147,24 @@ function setEtapaStatus(st){ const m=db.mentoradas.find(x=>x.id===currentMentora
 function renderGaleriaEtapa(f){ document.getElementById('galeria-etapa').innerHTML=(!f||f.length===0)?'<small>Sem fotos.</small>':f.map(x=>`<img src="${x}" style="height:50px; border-radius:4px; cursor:pointer;" onclick="verFotoGrande('${x}')">`).join(''); }
 function verFotoGrande(src){ document.getElementById('foto-expandida').src=src; openModal('modalFoto'); }
 
-// CERTIFICADO (GEOMÉTRICO SEM IMAGEM)
 function gerarCertificado(){
     const m = db.mentoradas.find(x=>x.id===currentMentoraId); const etapa = ETAPAS_INFO[currentEtapaIdx].nome.toUpperCase();
     const { jsPDF } = window.jspdf; const doc = new jsPDF('l', 'mm', 'a4');
     
-    // Desenho Geométrico (Triângulos nos cantos)
-    doc.setFillColor(27, 54, 93); // Azul
+    doc.setFillColor(27, 54, 93); 
     doc.triangle(0, 0, 100, 0, 0, 100, 'F');
     doc.triangle(297, 210, 197, 210, 297, 110, 'F');
     
-    doc.setFillColor(218, 165, 32); // Dourado
+    doc.setFillColor(218, 165, 32); 
     doc.triangle(0, 0, 70, 0, 0, 70, 'F');
     doc.triangle(297, 210, 227, 210, 297, 140, 'F');
 
-    // Texto
     doc.setFont("times", "bold"); doc.setFontSize(30); doc.setTextColor(27, 54, 93); 
     doc.text("AVANTE MENTORIA", 148.5, 50, null, null, "center");
     
     doc.setFontSize(14); doc.setTextColor(218, 165, 32); doc.setFont("helvetica", "normal");
     doc.text("Impulsionando negócios e carreiras", 148.5, 60, null, null, "center");
     
-    // FIX: Updated text content as requested
     doc.setFontSize(16); doc.setTextColor(50); doc.setFont("helvetica", "normal");
     const textoCert = `Este certificado é concedido a ${m.nome}, pela conclusão da Mentoria Avante - Fase ${etapa}, reconhecendo sua dedicação, evolução e empenho ao longo do processo de aprendizado e desenvolvimento pessoal/profissional. Que este seja mais um passo em sua jornada de crescimento.`;
     const splitText = doc.splitTextToSize(textoCert, 190);
@@ -1211,14 +1185,12 @@ function renderFinanceiro(){
     const l = document.getElementById('lista-financeiro'); 
     let r=0, d=0;
     
-    // --- CORREÇÃO CIRÚRGICA DO FUSO HORÁRIO AQUI ---
     const filtered = db.financeiro.filter(f => { 
         const dataStr = f.vencimento ? f.vencimento + 'T12:00:00' : new Date(f.id).toISOString();
         const data = new Date(dataStr); 
         return data.getMonth() === finMes && data.getFullYear() === finAno; 
     }).sort((a,b)=>new Date(b.vencimento||0)-new Date(a.vencimento||0));
 
-    // --- PARTE VISUAL MANTIDA INTACTA ---
     l.innerHTML = filtered.map(f => {
         const v = parseFloat(f.valor); 
         if(f.tipo === 'receita') r += v; else d += v;
@@ -1245,7 +1217,6 @@ function salvarFinanceiro(){
     const metodo=document.getElementById('fin-metodo').value;
     const mentoradaId=document.getElementById('fin-mentorada').value;
     
-    // CORREÇÃO: Troca vírgula por ponto para evitar quebra de cálculo
     if(valor) valor = valor.replace(',', '.');
 
     if(desc && valor && !isNaN(valor)){ 
@@ -1254,7 +1225,7 @@ function salvarFinanceiro(){
         saveDB(); 
         limparForm('modalFinanceiro');
         closeModal('modalFinanceiro'); 
-        alert("💰 Lançamento salvo com sucesso!"); // Adiciona o feedback visual
+        alert("💰 Lançamento salvo com sucesso!"); 
     } else {
         alert("⚠️ Preencha a descrição e digite um valor numérico válido.");
     }
