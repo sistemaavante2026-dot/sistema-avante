@@ -669,7 +669,9 @@ window.onload = async function() {
     try {
         // Tenta puxar os dados do Firebase
         const snapshot = await dbNuvem.get();
-        if(snapshot.exists()) {
+        
+        // CORREÇÃO AQUI: snapshot.exists sem os parênteses!
+        if(snapshot.exists) {
             db = snapshot.data(); // Atualiza o sistema com os dados da nuvem
         } else {
             await dbNuvem.set(db); // Cria o primeiro registro vazio se não existir
