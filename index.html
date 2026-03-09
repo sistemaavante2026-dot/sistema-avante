@@ -685,7 +685,10 @@ window.onload = async function() {
         document.getElementById('fin-filtro-mes').value = finMes;
         nav('dashboard'); 
         
-    alert("⚠️ ERRO DO GOOGLE: " + e.message + " | CODIGO: " + e.code);
+    } catch(e) {
+        alert("⚠️ ERRO DO GOOGLE: " + e.message);
+    }
+};
 
 function fazerLogin(){
     if(document.getElementById('login-pass').value === db.pass){
