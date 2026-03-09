@@ -685,11 +685,7 @@ window.onload = async function() {
         document.getElementById('fin-filtro-mes').value = finMes;
         nav('dashboard'); 
         
-    } catch(e) {
-        console.error(e);
-        alert("⚠️ Falha ao conectar na nuvem. Verifique sua internet.");
-    }
-};
+    alert("⚠️ ERRO DO GOOGLE: " + e.message + " | CODIGO: " + e.code);
 
 function fazerLogin(){
     if(document.getElementById('login-pass').value === db.pass){
