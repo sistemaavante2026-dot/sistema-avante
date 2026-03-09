@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Avante 🚀 | Gestão de Mentoria</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1B365D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:wght@700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style id="theme-style">
+/* --- IDENTIDADE ROYAL NAVY (PREMIUM) --- */
+:root {
+    --bg-body: #F4F6F8; /* Cinza Gelo Corporativo */
+    --sidebar-bg: #1B365D; /* Azul Marinho Profundo */
+    --sidebar-text: #FFFFFF;
+    --card-bg: #FFFFFF;
+    --input-bg: #FCFCFC;
+    --accent: #1B365D; 
+    --accent-gold: #DAA520; /* Dourado Premium */
+    --text-main: #333333; 
+    --text-light: #666666;
+    --success: #10B981;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+    --priority: #0047AB; /* Azul Neon Escuro para Prioridade */
+    --radius: 8px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --font-main: 'Lato', sans-serif;
+    --font-title: 'Montserrat', sans-serif;
+    --font-serif: 'Playfair Display', serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); outline: none; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg-body); display: flex; height: 100vh; overflow: hidden; color: var(--text-main); }
+
+.hidden { display: none !important; }
+.btn { padding: 12px 24px; border: none; background: transparent; cursor: pointer; border-radius: var(--radius); font-size: 0.85rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-title); }
+.btn:hover { transform: translateY(-2px); }
+.btn-filled { background: var(--accent); color: white; box-shadow: 0 4px 10px rgba(27, 54, 93, 0.3); }
+.btn-filled:hover { background: #142845; opacity: 1; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-outline { border: 1px solid var(--text-light); color: var(--text-main); }
+.btn-small { padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--accent); border-radius: 4px; background: white; color: var(--accent); margin-right: 5px; }
+.btn-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; cursor: pointer; background: white; color: var(--text-main); transition: 0.1s; }
+.btn-icon:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* MENU FLUTUANTE */
+.action-menu-container { position: relative; z-index: 9999; }
+.menu-dropdown { position: absolute; right: 0; top: 35px; background: white; border: 1px solid #eee; box-shadow: 0 5px 25px rgba(0,0,0,0.2); border-radius: 8px; z-index: 10000; width: 180px; display: none; overflow: hidden; animation: popIn 0.1s ease-out; }
+@keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.menu-dropdown.show { display: block; }
+.menu-item { padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.8rem; transition: 0.1s; border-bottom: 1px solid #f9f9f9; color: var(--text-main); }
+.menu-item:hover { background: #f0f0f0; }
+.menu-item:last-child { border-bottom: none; }
+
+.card { background: var(--card-bg); border-radius: var(--radius); padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); color: var(--text-main); }
+.card h4, .card h5 { font-family: var(--font-title); margin-bottom: 15px; color: var(--accent); font-weight: 700; font-size: 1.1rem; }
+
+input, select, textarea { width: 100%; padding: 12px 15px; margin: 6px 0 14px 0; border: 1px solid #ddd; border-radius: var(--radius); background: var(--input-bg); font-size: 0.9rem; color: var(--text-main); transition: 0.2s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1); outline: none; background: white; }
+label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-left: 2px; letter-spacing: 0.5px; }
+
+#login-screen { position: fixed; inset: 0; background: var(--sidebar-bg); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.login-box { background: white; padding: 40px; border-radius: var(--radius); width: 90%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.login-brand-area { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 30px; }
+.login-logo { font-size: 3.5rem; color: var(--accent); animation: float 3s ease-in-out infinite; }
+@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+/* SIDEBAR DARK NAVY */
+.sidebar { width: 260px; background: var(--sidebar-bg); border-right: none; display: flex; flex-direction: column; padding: 25px 0; transition: transform 0.3s ease; color: white; }
+.brand { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.brand h3 { font-family: var(--font-title); color: white; font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.brand p { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; color: rgba(255,255,255,0.6); font-weight: 600; }
+.nav-menu { flex: 1; padding: 0 12px; overflow-y: auto; }
+.nav-item { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s; font-size: 0.9rem; border-radius: var(--radius); margin-bottom: 4px; color: rgba(255,255,255,0.7); font-weight: 500; }
+.nav-item:hover { background: rgba(255,255,255,0.1); color: white; transform: translateX(5px); }
+.nav-item.active { background: var(--accent-gold); color: white; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.nav-item.active i { color: white; }
+
+/* MAIN CONTENT */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+.top-bar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border-bottom: 1px solid rgba(0,0,0,0.05); z-index: 10; gap: 20px; min-height: 70px; }
+.top-bar h3 { font-family: var(--font-title); font-size: 1.4rem; color: var(--accent); font-weight: 800; margin: 0; letter-spacing: -0.5px; }
+.content { flex: 1; padding: 25px 30px; overflow-y: auto; scroll-behavior: smooth; }
+.tab-content { display: none; animation: fadeIn 0.2s ease-out; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+/* AGENDA - FIX: Overflow Visible para Menu aparecer */
+.view-controls { display: flex; background: #eee; border-radius: 30px; padding: 4px; margin-left: 15px; }
+.view-btn { background: transparent; border: none; padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: 0.2s; }
+.view-btn.active { background: var(--accent); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; overflow: visible; }
+.cal-header { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; padding-bottom: 5px; }
+.cal-day { background: white; border: 1px solid #eee; border-radius: var(--radius); min-height: 100px; padding: 8px; cursor: pointer; transition: 0.2s; position: relative; overflow: visible; }
+.cal-day:hover { border-color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+.cal-day.today { border: 2px solid var(--accent-gold); }
+.cal-day.blocked { background: #ffebeb; cursor: not-allowed !important; opacity: 0.8; border-color: var(--danger); }
+.cal-day.blocked::after { content: '🔒'; position: absolute; bottom: 5px; right: 5px; font-size: 0.8rem; color: var(--danger); opacity: 0.5; }
+.cal-num { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 5px; display: block; }
+.cal-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+.cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+.week-view-container { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; overflow: visible; }
+.week-col { background: white; border-radius: 8px; padding: 10px; min-height: 200px; border: 1px solid #eee; overflow: visible; }
+.week-col.blocked-col { background: #ffebeb; border: 1px solid var(--danger); pointer-events: none; }
+.week-header { text-align: center; font-weight: 700; color: var(--text-main); border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
+.week-card { background: #f9f9f9; padding: 10px; border-radius: 6px; border-left: 4px solid var(--accent); margin-bottom: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.1s; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: relative; overflow: visible; }
+
+.timeline-container { background: white; border-radius: 12px; border: 1px solid #eee; overflow: visible; margin-top: 15px; padding-bottom: 100px; } /* Padding bottom extra para menu nao cortar no fim */
+.timeline-row { display: flex; border-bottom: 1px solid #eee; min-height: auto; transition: 0.1s; align-items: stretch; cursor: pointer; position: relative; overflow: visible; }
+.timeline-row:hover { background: #fcfcfc; }
+.timeline-row.blocked-row { background: #ffebeb; cursor: not-allowed; pointer-events: none; }
+.timeline-row.compact { height: 20px; min-height: 20px; background: #fafafa; } 
+.timeline-row.expanded { min-height: auto; height: auto; padding: 5px 0; } 
+
+.time-label { width: 75px; border-right: 1px solid #eee; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); font-size: 0.8rem; background: #f4f6f8; flex-shrink: 0; }
+.events-track { flex: 1; padding: 4px; position: relative; display: flex; flex-direction: column; justify-content: center; overflow: visible; }
+.event-card-time { background: white; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: default; transition: 0.1s; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 2px; border: 1px solid #eee; position: relative; overflow: visible; }
+
+/* MENTORADAS */
+.mentorada-card { display: flex; align-items: center; justify-content: space-between; background: white; padding: 20px; border-radius: var(--radius); margin-bottom: 12px; border: 1px solid #eee; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: transform 0.2s; position: relative; }
+.mentorada-card:hover { transform: translateY(-3px); border-color: var(--accent-gold); }
+.mentorada-info { display: flex; align-items: center; gap: 15px; }
+.mentorada-img { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; background: #eee; border: 2px solid var(--accent); }
+.badge-cat { padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; color: white; text-transform: uppercase; margin-left: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+/* ALERTA SUMIDA */
+.status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 5px; }
+.status-sumida { background-color: var(--danger); border: 2px solid white; box-shadow: 0 0 0 1px var(--danger); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+
+/* JORNADA PREMIUM */
+.stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
+.stage-btn { background: white; border: 1px solid #eee; padding: 25px 15px; border-radius: var(--radius); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.03); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.stage-btn:hover { transform: translateY(-5px); border-color: var(--accent-gold); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+.stage-btn i { font-size: 2.2rem; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1)); }
+.stage-btn span { font-weight: 700; font-size: 0.85rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
+.stage-btn.active-stage { border: 2px solid var(--success); background: linear-gradient(to bottom right, #f0fdf4, #ffffff); }
+.stage-marker { position: absolute; top: 10px; right: 10px; color: var(--success); display: none; background: white; border-radius: 50%; padding: 2px; }
+.active-stage .stage-marker { display: block; }
+
+.task-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-bottom: 1px solid #f0f0f0; background: #f9f9f9; margin-bottom: 5px; border-radius: 6px; transition: 0.2s; }
+.task-item:hover { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+.task-item input[type="checkbox"] { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+.task-item span { font-size: 0.95rem; line-height: 1.4; color: var(--text-main); }
+.task-item.done span { text-decoration: line-through; color: #aaa; }
+
+/* HOME WIDGETS */
+.destaque-box { background: linear-gradient(135deg, var(--accent), #2C5282); color: white; border-radius: var(--radius); padding: 30px; display: flex; align-items: center; gap: 25px; box-shadow: 0 10px 30px rgba(27, 54, 93, 0.2); position: relative; overflow: hidden; }
+.destaque-box::after { content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 100%; background: linear-gradient(to left, rgba(255,255,255,0.05), transparent); }
+.destaque-info h3 { font-family: var(--font-title); font-size: 1.8rem; margin-bottom: 5px; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+.destaque-info p { color: #e2e8f0; font-size: 1rem; font-weight: 500; opacity: 0.9; }
+.aniv-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; align-items: center; }
+.aniv-tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 4px; background: var(--accent); color: white; margin-left: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.month-tabs { display: flex; background: #eee; padding: 5px; border-radius: 8px; margin-bottom: 20px; }
+.month-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; border-radius: 6px; font-size: 0.9rem; font-weight: 700; color: #666; transition: 0.2s; text-transform: uppercase; }
+.month-tab.active { background: var(--accent); color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(4px); animation: fadeIn 0.1s; }
+.modal-content { background: white; width: 95%; max-width: 550px; padding: 30px; border-radius: var(--radius); max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); color: var(--text-main); }
+.close-modal { position: absolute; top: 20px; right: 25px; font-size: 1.5rem; cursor: pointer; color: #999; transition: 0.2s; }
+.close-modal:hover { color: var(--accent); }
+
+.mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; backdrop-filter: blur(2px); }
+#btn-mobile-menu { display: none; font-size: 1.4rem; cursor: pointer; border: none; background: transparent; color: var(--accent); }
+
+/* IMAGEM EXPANDIDA */
+#modalFotoContent { display: flex; align-items: center; justify-content: center; background: transparent; box-shadow: none; padding: 0; }
+#foto-expandida { max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+@media(max-width: 768px){
+    .sidebar { position: fixed; left: -270px; top: 0; height: 100%; z-index: 1000; box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
+    .sidebar.open { left: 0; }
+    .mobile-overlay.open { display: block; }
+    #btn-mobile-menu { display: block; }
+    .top-bar { padding: 15px; }
+    .content { padding: 15px; }
+    .week-view-container { grid-template-columns: 1fr; }
+    .charts-container { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div class="mobile-overlay" onclick="toggleMenu()"></div>
+
+<div id="login-screen">
+    <div class="login-box">
+        <div class="login-brand-area">
+            <i class="fas fa-rocket login-logo"></i>
+            <div style="text-align: left;">
+                <h2 style="font-family:var(--font-title); color:var(--accent); margin:0; line-height:1; font-size: 2.8rem; letter-spacing:1px; font-weight:800;">AVANTE</h2>
+                <p style="color:var(--accent-gold); font-weight:600; letter-spacing:3px; font-size: 0.85rem; margin:0; text-transform:uppercase;">MENTORIA PREMIUM</p>
+            </div>
+        </div>
+        <input type="password" id="login-pass" placeholder="Senha de Acesso" style="text-align:center;">
+        <button class="btn btn-filled" style="width:100%; padding:15px; margin-top:10px;" onclick="fazerLogin()">ACESSAR SISTEMA</button>
+    </div>
+</div>
+
+<div class="sidebar">
+    <div class="brand">
+        <h3><i class="fas fa-rocket"></i> AVANTE</h3>
+        <p>Mentoria Premium</p>
+    </div>
+    <nav class="nav-menu">
+        <div class="nav-item active" onclick="nav('dashboard')"><i class="fas fa-home"></i> Início</div>
+        <div class="nav-item" onclick="nav('agenda')"><i class="far fa-calendar-alt"></i> Agenda</div>
+        <div class="nav-item" onclick="nav('mentoradas')"><i class="fas fa-users"></i> Mentoradas</div>
+        <div class="nav-item" onclick="nav('jornada')"><i class="fas fa-trophy"></i> Jornada</div>
+        <div class="nav-item" onclick="nav('financeiro')"><i class="fas fa-wallet"></i> Financeiro</div>
+        <div class="nav-item" onclick="nav('colaboradores')"><i class="fas fa-id-badge"></i> Colaboradores</div>
+        <div class="nav-item" onclick="nav('config')"><i class="fas fa-cog"></i> Configurações</div>
+    </nav>
+</div>
+
+<div class="main">
+    <header class="top-bar">
+        <button id="btn-mobile-menu" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+        <h3 id="page-title">Visão Geral</h3>
+        <div style="font-family:'Courier Prime', monospace; font-weight:700; color:var(--accent);" id="clock">--:--</div>
+    </header>
+
+    <div class="content">
+        
+        <div id="dashboard" class="tab-content active">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h4><i class="far fa-calendar-alt"></i> Agenda Rápida</h4>
+                    <div class="view-controls">
+                        <button class="view-btn active" id="btn-dash-dia" onclick="mudarView('dia', 'dash-calendar-container')">Dia</button>
+                        <button class="view-btn" id="btn-dash-sem" onclick="mudarView('sem', 'dash-calendar-container')">Semana</button>
+                        <button class="view-btn" id="btn-dash-mes" onclick="mudarView('mes', 'dash-calendar-container')">Mês</button>
+                    </div>
+                </div>
+                <div id="dash-calendar-container"></div>
+            </div>
+
+            <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                <div class="card" style="flex:1; min-width:300px; max-height:350px; overflow-y:auto;">
+                    <h4 style="margin-bottom:15px;"><i class="fas fa-birthday-cake" style="color:var(--warning)"></i> Aniversariantes</h4>
+                    <div id="lista-aniversariantes"></div>
+                </div>
+
+                <div style="flex:1; min-width:300px;">
+                    <div class="destaque-box">
+                        <i class="fas fa-medal" style="font-size:4rem; color:var(--accent-gold); opacity:0.9; filter:drop-shadow(0 4px 6px rgba(0,0,0,0.2));"></i>
+                        <div class="destaque-info">
+                            <small style="text-transform:uppercase; letter-spacing:2px; font-weight:700; color:white;">Destaques do Mês</small>
+                            <h3 id="destaque-nome" style="font-size: 1.2rem; line-height: 1.4;">...</h3>
+                            <p id="destaque-msg" style="display:none;">Conclua 100% das tarefas para aparecer aqui!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="agenda" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow);">
+                <div>
+                    <button class="btn btn-filled" onclick="openModal('modalAgendamento')"><i class="fas fa-plus"></i> Novo</button>
+                    <button class="btn btn-danger" onclick="bloquearDiaHoje()"><i class="fas fa-lock"></i> Bloqueios</button>
+                </div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div class="view-controls">
+                        <button class="view-btn active" id="btn-ag-dia" onclick="mudarView('dia', 'agenda-main-container')">Dia</button>
+                        <button class="view-btn" id="btn-ag-sem" onclick="mudarView('sem', 'agenda-main-container')">Semana</button>
+                        <button class="view-btn" id="btn-ag-mes" onclick="mudarView('mes', 'agenda-main-container')">Mês</button>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <button class="btn btn-outline" style="border:none;" onclick="navegarAgenda(-1)"><i class="fas fa-chevron-left"></i></button>
+                        <span id="agenda-mes-ano-label" style="font-weight: 700; color: var(--text-main); text-transform: uppercase;">JANEIRO 2026</span>
+                        <button class="btn btn-outline" style="border:none;" onclick="navegarAgenda(1)"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div id="agenda-main-container"></div>
+        </div>
+
+        <div id="mentoradas" class="tab-content">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <input type="text" id="busca-mentorada" placeholder="Buscar mentorada..." style="max-width: 300px; margin:0;" onkeyup="renderMentoradas()">
+                <button class="btn btn-filled" onclick="openModal('modalMentorada')"><i class="fas fa-user-plus"></i> Nova</button>
+            </div>
+            <div id="lista-mentoradas"></div>
+            <div class="card" style="margin-top:25px;">
+                <h4>Visão Estratégica</h4>
+                <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                    <div style="flex:1; height:250px; display:flex; justify-content:center; align-items:center;"><canvas id="chartCategorias"></canvas></div>
+                    <div style="flex:1; height:250px; display:flex; justify-content:center; align-items:center;"><canvas id="chartFunil"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="jornada" class="tab-content">
+            <div class="card" style="text-align: center; max-width:600px; margin:0 auto;">
+                <h4 style="margin-bottom:20px;">Selecione a Mentorada</h4>
+                <select id="select-jornada-mentorada" onchange="carregarJornada()" style="margin:0;"></select>
+            </div>
+
+            <div id="painel-jornada" class="hidden">
+                <div class="stage-grid">
+                    <div class="stage-btn" onclick="abrirEtapa(0)"><i class="fas fa-medal" style="color:#CD7F32;"></i><span>BRONZE</span><div id="marker-0" class="stage-marker"><i class="fas fa-check-circle"></i></div></div>
+                    <div class="stage-btn" onclick="abrirEtapa(1)"><i class="fas fa-medal" style="color:#C0C0C0;"></i><span>PRATA</span><div id="marker-1" class="stage-marker"><i class="fas fa-check-circle"></i></div></div>
+                    <div class="stage-btn" onclick="abrirEtapa(2)"><i class="fas fa-medal" style="color:#FFD700;"></i><span>OURO</span><div id="marker-2" class="stage-marker"><i class="fas fa-check-circle"></i></div></div>
+                    <div class="stage-btn" onclick="abrirEtapa(3)"><i class="far fa-gem" style="color:#00BFFF;"></i><span>DIAMANTE</span><div id="marker-3" class="stage-marker"><i class="fas fa-check-circle"></i></div></div>
+                    <div class="stage-btn" onclick="abrirEtapa(4)"><i class="fas fa-gem" style="color:#1a1a1a;"></i><span>DUPLO DIAMANTE</span><div id="marker-4" class="stage-marker"><i class="fas fa-check-circle"></i></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="financeiro" class="tab-content">
+            <div class="card">
+                <div style="display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap:wrap; margin-bottom:20px;">
+                    <h4>Controle Financeiro</h4>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <select id="fin-filtro-mes" onchange="renderFinanceiro()" style="margin:0; width:120px;">
+                            <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+                            <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+                            <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+                            <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+                        </select>
+                        <select id="fin-filtro-ano" onchange="renderFinanceiro()" style="margin:0; min-width:100px;">
+                            </select>
+                        <button class="btn btn-filled" onclick="openModal('modalFinanceiro')">Lançar</button>
+                        <button class="btn btn-outline" onclick="gerarRelatorioFinanceiroPDF()" title="Exportar PDF"><i class="fas fa-file-pdf"></i></button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
+                    <div style="background: #dcfce7; color: #166534; padding: 20px; border-radius: 12px; text-align: center;">Receitas<br><strong id="fin-receita" style="font-size:1.2rem;">R$ 0,00</strong></div>
+                    <div style="background: #ffebeb; color: #991b1b; padding: 20px; border-radius: 12px; text-align: center;">Despesas<br><strong id="fin-despesa" style="font-size:1.2rem;">R$ 0,00</strong></div>
+                    <div style="background: #e0f2fe; color: #075985; padding: 20px; border-radius: 12px; text-align: center;">Saldo<br><strong id="fin-saldo" style="font-size:1.2rem;">R$ 0,00</strong></div>
+                </div>
+                <div id="lista-financeiro"></div>
+            </div>
+        </div>
+
+        <div id="colaboradores" class="tab-content">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3 style="font-family:var(--font-title); color:var(--accent);">Equipe</h3>
+                <button class="btn btn-filled" onclick="openModal('modalColaborador')"><i class="fas fa-id-badge"></i> Novo Colaborador</button>
+            </div>
+            <div id="lista-colaboradores-cards"></div>
+        </div>
+
+        <div id="config" class="tab-content">
+            <div class="card">
+                <h5>Categorias de Mentoradas</h5>
+                <div style="display:flex; gap:10px; margin-bottom:15px;">
+                    <input type="text" id="nova-cat-nome" placeholder="Nome (Ex: Saúde)">
+                    <input type="color" id="nova-cat-cor" value="#1B365D" style="width:50px; padding:2px;">
+                    <button class="btn btn-filled" onclick="addCategoria()">Adicionar</button>
+                </div>
+                <div id="lista-categorias" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+            </div>
+
+            <div class="card">
+                <h5>Segurança</h5>
+                <label>Alterar Senha</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="password" id="nova-senha" placeholder="Nova senha">
+                    <button class="btn btn-outline" onclick="mudarSenha()">Salvar</button>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 20px; border-top: 4px solid var(--accent);">
+                <h5>Dados do Sistema</h5>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-filled" onclick="backupDados()">Backup (Download)</button>
+                    <button class="btn btn-outline" onclick="document.getElementById('backup-upload').click()">Restaurar Backup (Upload)</button>
+                    <input type="file" id="backup-upload" style="display:none" accept=".json" onchange="restaurarBackup()">
+                    <button class="btn btn-danger" onclick="resetarSistema()">Resetar Tudo</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="modalAgendamento" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('modalAgendamento')">&times;</span>
+        <h4>Novo Compromisso</h4>
+        <input type="hidden" id="ag-id">
+        <label>Mentorada / Título</label>
+        <div style="display: flex; gap: 5px;">
+            <select id="ag-mentorada-select" onchange="checkMentoradaSelect()"></select>
+            <input type="text" id="ag-titulo-manual" placeholder="Ou digite o título..." style="display: none;">
+            <button class="btn btn-outline" onclick="toggleInputManual()"><i class="fas fa-keyboard"></i></button>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><label>Data</label><input type="date" id="ag-data"></div>
+            <div><label>Hora</label><input type="time" id="ag-hora"></div>
+        </div>
+        <label>Cor da Etiqueta</label>
+        <select id="ag-cor">
+            <option value="">Padrão (Sem cor)</option>
+            <option value="#E0F2FE">Azul Nuvem</option>
+            <option value="#D1FAE5">Verde Menta</option>
+            <option value="#FCE7F3">Rosa Bebê</option>
+            <option value="#FEF3C7">Amarelo Creme</option>
+            <option value="#EDE9FE">Lilás Suave</option>
+        </select>
+        <label>Observações</label><textarea id="ag-obs" rows="2"></textarea>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+            <input type="checkbox" id="ag-prioridade" style="width: 20px; height: 20px; margin: 0;">
+            <label style="margin: 0; color: var(--priority); font-weight: 800;">MARCAR COMO PRIORIDADE</label>
+        </div>
+        <button class="btn btn-filled" style="width: 100%;" onclick="salvarAgendamento()">Salvar</button>
+    </div>
+</div>
+
+<div id="modalMentorada" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('modalMentorada')">&times;</span>
+        <h4>Cadastro de Mentorada</h4>
+        <input type="hidden" id="m-id">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <img id="m-preview-img" src="" style="width: 90px; height: 90px; border-radius: 50%; background: #eee; object-fit: cover; border: 3px solid var(--accent);">
+            <br><label for="m-foto-input" style="cursor: pointer; color: var(--accent); margin-top:5px; display:inline-block;">Alterar Foto</label>
+            <input type="file" id="m-foto-input" accept="image/*" style="display: none;" onchange="previewFoto('m')">
+        </div>
+        <label>Nome Completo</label><input type="text" id="m-nome">
+        <label>CPF</label><input type="text" id="m-cpf">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><label>Nascimento</label><input type="date" id="m-nasc"></div>
+            <div><label>Telefone</label><input type="tel" id="m-tel"></div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><label>Instagram</label><input type="text" id="m-insta"></div>
+            <div><label>Categoria</label><select id="m-categoria"></select></div>
+        </div>
+        <label>Endereço</label><input type="text" id="m-end">
+        <button class="btn btn-filled" style="width: 100%; margin-top:10px;" onclick="salvarMentorada()">Salvar Mentorada</button>
+    </div>
+</div>
+
+<div id="modalColaborador" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('modalColaborador')">&times;</span>
+        <h4>Cadastro de Colaborador</h4>
+        <input type="hidden" id="c-id">
+        <div style="text-align: center; margin-bottom: 15px;">
+            <img id="c-preview-img" src="" style="width: 90px; height: 90px; border-radius: 50%; background: #eee; object-fit: cover; border: 3px solid var(--accent);">
+            <br><label for="c-foto-input" style="cursor: pointer; color: var(--accent); margin-top:5px; display:inline-block;">Alterar Foto</label>
+            <input type="file" id="c-foto-input" accept="image/*" style="display: none;" onchange="previewFoto('c')">
+        </div>
+        <label>Nome Completo</label><input type="text" id="c-nome">
+        <label>Função / Cargo</label><input type="text" id="c-cargo" placeholder="Ex: Secretária, Social Media...">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><label>Nascimento</label><input type="date" id="c-nasc"></div>
+            <div><label>Telefone</label><input type="tel" id="c-tel"></div>
+        </div>
+        <label>Endereço</label><input type="text" id="c-end">
+        <button class="btn btn-filled" style="width: 100%; margin-top:10px;" onclick="salvarColaborador()">Salvar Colaborador</button>
+    </div>
+</div>
+
+<div id="modalEtapa" class="modal">
+    <div class="modal-content" style="max-width: 650px;">
+        <span class="close-modal" onclick="closeModal('modalEtapa')">&times;</span>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-right: 30px;">
+            <h4 id="etapa-titulo-modal" style="margin: 0;">ETAPA</h4>
+            <div id="etapa-status-badge" class="badge-cat" style="background: #ccc;">Não Iniciado</div>
+        </div>
+        
+        <div class="month-tabs">
+            <div class="month-tab active" id="tab-mes-1" onclick="mudarMesEtapa(1)">MÊS 1</div>
+            <div class="month-tab" id="tab-mes-2" onclick="mudarMesEtapa(2)">MÊS 2</div>
+            <div class="month-tab" id="tab-mes-3" onclick="mudarMesEtapa(3)">MÊS 3</div>
+        </div>
+
+        <label>Foco do Mês</label>
+        <input type="text" id="etapa-subtitulo" placeholder="Ex: Fase de Estruturação...">
+
+        <div class="progress-bar-container" style="background:#eee; height:10px; border-radius:5px; margin:10px 0; overflow:hidden;">
+            <div id="etapa-progress" style="height:100%; background:var(--success); width:0%; transition:0.5s;"></div>
+        </div>
+        <small id="etapa-progress-text" style="display:block; text-align:right; margin-bottom:15px; font-weight:700;">0%</small>
+
+        <label>Tarefas</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <input type="text" id="nova-tarefa" placeholder="Nova tarefa..." style="margin: 0;">
+            <button class="btn btn-filled" onclick="addTarefa()"><i class="fas fa-plus"></i></button>
+        </div>
+        <div id="lista-tarefas" style="max-height: 180px; overflow-y: auto; margin-bottom: 20px;"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div>
+                <label style="text-align:left; display:block;">Notas / Feedback</label>
+                <textarea id="etapa-feedback" rows="4"></textarea>
+            </div>
+            <div>
+                <label>Galeria (Mês)</label>
+                <input type="file" id="upload-conquista" accept="image/*" onchange="addFotoConquista()">
+                <div id="galeria-etapa" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;"></div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <button class="btn btn-outline" style="flex: 1;" onclick="setEtapaStatus('iniciado')">Iniciar Fase</button>
+            <button class="btn btn-filled" style="background:var(--success); flex: 1;" onclick="setEtapaStatus('concluido')">Concluir Mês 🎉</button>
+        </div>
+        <button class="btn btn-outline" style="width:100%; margin-top:10px; border-color:var(--accent); color:var(--accent);" onclick="gerarCertificado()"><i class="fas fa-certificate"></i> Gerar Certificado desta Etapa</button>
+    </div>
+</div>
+
+<div id="modalBloqueio" class="modal">
+    <div class="modal-content" style="max-width: 400px;">
+        <h4>Gestão de Bloqueios</h4>
+        <input type="date" id="bloqueio-data-input" style="margin-bottom:10px;">
+        <div id="area-bloquear">
+            <label>Motivo</label>
+            <input type="text" id="bloqueio-motivo" placeholder="Ex: Feriado, Viagem...">
+            <button class="btn btn-danger" style="width:100%;" onclick="confirmarBloqueio()">BLOQUEAR DATA</button>
+        </div>
+        <div id="area-desbloquear" style="display:none;">
+            <p style="color:var(--danger); font-weight:bold; margin-bottom:15px;">DATA BLOQUEADA</p>
+            <button class="btn btn-outline" style="width:100%; border-color:var(--success); color:var(--success);" onclick="desbloquearData()">DESBLOQUEAR DATA</button>
+        </div>
+        <button class="btn" style="width:100%; margin-top:10px;" onclick="closeModal('modalBloqueio')">Cancelar</button>
+    </div>
+</div>
+
+<div id="modalFinanceiro" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('modalFinanceiro')">&times;</span>
+        <h4>Novo Lançamento</h4>
+        <input type="hidden" id="fin-id">
+        <label>Descrição / Título</label><input type="text" id="fin-desc">
+        <label>Valor (R$)</label><input type="number" id="fin-valor" step="0.01">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div><label>Tipo</label><select id="fin-tipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
+            <div><label>Vencimento</label><input type="date" id="fin-vencimento"></div>
+        </div>
+        <label>Vincular Mentorada (Opcional)</label><select id="fin-mentorada"><option value="">-- Nenhuma (Despesa Geral) --</option></select>
+        <label>Forma de Pagamento</label>
+        <select id="fin-metodo"><option>Pix</option><option>Cartão de Crédito</option><option>À Vista (Dinheiro)</option><option>Boleto</option></select>
+        <button class="btn btn-filled" style="width:100%; margin-top:15px;" onclick="salvarFinanceiro()">Salvar</button>
+    </div>
+</div>
+
+<div id="modalFoto" class="modal" onclick="closeModal('modalFoto')">
+    <div id="modalFotoContent">
+        <img id="foto-expandida" src="">
+    </div>
+</div>
+
+<script>
+// --- BANCO DE DADOS & ESTADO ---
+let db = JSON.parse(localStorage.getItem('avante_db_v11')) || {
+    mentoradas: [],
+    colaboradores: [],
+    categorias: [{nome: 'Carreira', cor: '#1B365D'}, {nome: 'Saúde', cor: '#10B981'}, {nome: 'Negócios', cor: '#F59E0B'}],
+    agenda: [],
+    financeiro: [],
+    bloqueios: [],
+    pass: '1234'
+};
+
+const ETAPAS_INFO = [
+    {nome: 'Bronze', emoji: '🥉'}, {nome: 'Prata', emoji: '🥈'}, {nome: 'Ouro', emoji: '🥇'},
+    {nome: 'Diamante', emoji: '💎'}, {nome: 'Duplo Diamante', emoji: '💎💎'}
+];
+
+const TITLES = {dashboard:'Visão Geral', agenda:'Agenda', mentoradas:'Mentoradas', jornada:'Jornada', financeiro:'Financeiro', colaboradores:'Colaboradores', config:'Configurações'};
+
+// VARIAVEIS GLOBAIS
+let agendaView='dia'; 
+let dashView='dia';
+let agendaDate=new Date(); // Data da Agenda Principal
+let currentMentoraId=null;
+let currentEtapaIdx=null;
+let currentMesJornada=1;
+let finMes = new Date().getMonth(); 
+let finAno = new Date().getFullYear();
+
+// --- FUNÇÕES AUXILIARES ---
+function getNomeCurto(nome){
+    if(!nome) return '';
+    const p = nome.trim().split(/\s+/);
+    if(p.length === 1) return p[0];
+    return `${p[0]} ${p[p.length-1]}`;
+}
+
+// CORREÇÃO CRÍTICA: Ajusta data para fuso horário local e evita sumiço de eventos
+function getSafeDateISO(date) {
+    const offset = date.getTimezoneOffset();
+    const local = new Date(date.getTime() - (offset * 60 * 1000));
+    return local.toISOString().split('T')[0];
+}
+
+function limparForm(idModal){
+    document.querySelectorAll(`#${idModal} input, #${idModal} select, #${idModal} textarea`).forEach(el => {
+        if(el.type !== 'checkbox' && el.type !== 'hidden') el.value = '';
+        if(el.type === 'checkbox') el.checked = false;
+        if(el.tagName === 'SELECT') el.selectedIndex = 0;
+    });
+    const img = document.querySelector(`#${idModal} img`);
+    if(img && img.id.includes('preview')) img.src = '';
+}
+
+window.onload = function() {
+    setInterval(() => {
+        const now = new Date();
+        document.getElementById('clock').innerText = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }, 1000);
+    renderCategorias();
+    const fa = document.getElementById('fin-filtro-ano');
+    const currY = new Date().getFullYear();
+    for(let y=currY; y<=2100; y++) { let opt = document.createElement('option'); opt.value=y; opt.innerText=y; fa.appendChild(opt); }
+    fa.value = currY;
+    document.getElementById('fin-filtro-mes').value = finMes;
+    nav('dashboard'); 
+};
+
+function fazerLogin(){
+    if(document.getElementById('login-pass').value === db.pass){
+        document.getElementById('login-screen').style.display = 'none';
+        nav('dashboard');
+    } else alert("Senha incorreta");
+}
+
+function nav(tabId){
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => {
+        if(n.innerText.toLowerCase().includes(tabId.replace('dashboard','início'))) n.classList.add('active');
+    });
+    document.getElementById('page-title').innerText = TITLES[tabId] || 'Avante';
+    if(window.innerWidth <= 768) document.querySelector('.sidebar').classList.remove('open');
+    document.querySelector('.mobile-overlay').classList.remove('open');
+    
+    // FIX: Sincronização e Renderização Garantida
+    if(tabId==='dashboard'){ 
+        renderDashboard(); 
+        renderAgenda('dash-calendar-container', dashView, new Date()); 
+    }
+    else if(tabId==='agenda') {
+        if(!agendaDate) agendaDate = new Date();
+        renderAgenda('agenda-main-container', agendaView, agendaDate);
+    }
+    else if(tabId==='mentoradas') {
+        renderMentoradas();
+        renderCharts(); // FIX: Call charts strictly on nav load to prevent flickering during search
+    }
+    else if(tabId==='colaboradores') renderColaboradores();
+    else if(tabId==='jornada') renderJornadaSelect(); 
+    else if(tabId==='financeiro') renderFinanceiro(); 
+    else if(tabId==='config') renderCategorias();
+}
+
+function saveDB(){ localStorage.setItem('avante_db_v11', JSON.stringify(db)); updateCurrentView(); }
+
+function updateCurrentView(){ 
+    const activeTab = document.querySelector('.tab-content.active').id;
+    if(activeTab === 'dashboard') { renderDashboard(); renderAgenda('dash-calendar-container', dashView, new Date()); }
+    else if(activeTab === 'agenda') renderAgenda('agenda-main-container', agendaView, agendaDate);
+    else if(activeTab === 'financeiro') renderFinanceiro();
+    else if(activeTab === 'mentoradas') renderMentoradas();
+    else if(activeTab === 'jornada' && !document.getElementById('painel-jornada').classList.contains('hidden')) carregarJornada();
+}
+
+function openModal(id){ document.getElementById(id).style.display = 'flex'; }
+function closeModal(id){ document.getElementById(id).style.display = 'none'; }
+function toggleMenu(){ document.querySelector('.sidebar').classList.toggle('open'); document.querySelector('.mobile-overlay').classList.toggle('open'); }
+
+// --- AGENDA ---
+function mudarView(view, cid){ 
+    if(cid === 'dash-calendar-container'){
+        dashView = view;
+        ['dia','sem','mes'].forEach(v=>document.getElementById('btn-dash-'+v)?.classList.remove('active')); 
+        document.getElementById('btn-dash-'+view)?.classList.add('active'); 
+        renderAgenda(cid, view, new Date());
+    } else {
+        agendaView = view; 
+        ['dia','sem','mes'].forEach(v=>document.getElementById('btn-ag-'+v)?.classList.remove('active')); 
+        document.getElementById('btn-ag-'+view)?.classList.add('active'); 
+        renderAgenda(cid, view, agendaDate);
+    }
+}
+
+function navegarAgenda(d){ 
+    if(agendaView==='mes') agendaDate.setMonth(agendaDate.getMonth()+d); 
+    else agendaDate.setDate(agendaDate.getDate()+(d*(agendaView==='sem'?7:1))); 
+    agendaDate = new Date(agendaDate);
+    updateCurrentView(); 
+}
+
+function renderAgenda(cid, view, dateContext){
+    const c=document.getElementById(cid); if(!c)return; 
+    let htmlBuffer = '';
+    const y=dateContext.getFullYear(), m=dateContext.getMonth(), d=dateContext.getDate();
+    
+    if(cid === 'agenda-main-container'){
+        const lbl=document.getElementById('agenda-mes-ano-label'); 
+        if(lbl) lbl.innerText=`${['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m]} ${y}`;
+    }
+
+    if(view==='mes'){
+        const dim=new Date(y,m+1,0).getDate(), fd=new Date(y,m,1).getDay();
+        htmlBuffer='<div class="calendar-grid">'; 
+        ['DOM','SEG','TER','QUA','QUI','SEX','SAB'].forEach(hd=>htmlBuffer+=`<div class="cal-header">${hd}</div>`);
+        for(let i=0;i<fd;i++) htmlBuffer+='<div class="cal-day" style="background:transparent;cursor:default;border:none;"></div>';
+        for(let i=1;i<=dim;i++){
+            const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
+            const block=db.bloqueios.find(b=>b.data===iso); 
+            // FIX: Filtro direto sem conversão UTC maluca
+            const evts=db.agenda.filter(a=>a.data===iso); 
+            const isToday=(iso===getSafeDateISO(new Date()));
+            const clickAction = block ? '' : `onclick="verDiaDetalhe('${iso}')"`;
+            htmlBuffer+=`<div class="cal-day ${block?'blocked':''} ${isToday?'today':''}" ${clickAction}><span class="cal-num">${i}</span><div class="cal-dots">${evts.map(e=>`<span class="cal-dot" style="background:${e.prioridade?'#0047AB':(e.cor||'#DAA520')}"></span>`).join('')}</div></div>`;
+        }
+        htmlBuffer+='</div>';
+    } else if(view==='sem'){
+        const start=new Date(dateContext); start.setDate(d-start.getDay());
+        htmlBuffer='<div class="week-view-container">';
+        for(let i=0;i<7;i++){
+            let curr=new Date(start); curr.setDate(start.getDate()+i); 
+            const iso=getSafeDateISO(curr); // FIX: Data segura
+            const block=db.bloqueios.find(b=>b.data===iso);
+            const evts=db.agenda.filter(a=>a.data===iso).sort((a,b)=>a.hora.localeCompare(b.hora));
+            const colClick = block ? '' : `onclick="novoAgendamento('${iso}')"`;
+            // FIX: Pass 'cid' to generate unique IDs
+            htmlBuffer+=`<div class="week-col ${block?'blocked-col':''}" ${colClick}><div class="week-header">${curr.getDate()}/${curr.getMonth()+1}</div>
+            ${evts.map(e=>`<div class="week-card" onclick="event.stopPropagation();" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'#ffffff')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'none'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'0 2px 5px rgba(0,0,0,0.05)'};">${getEventCardContent(e, cid)}</div>`).join('')}</div>`;
+        }
+        htmlBuffer+='</div>';
+    } else {
+        const iso=getSafeDateISO(dateContext); // FIX: Data segura
+        const block=db.bloqueios.find(b=>b.data===iso);
+        htmlBuffer='<div class="timeline-container">';
+        for(let hh=0;hh<=23;hh++){
+            const hstr=String(hh).padStart(2,'0'); const evts=db.agenda.filter(a=>a.data===iso && a.hora.startsWith(hstr));
+            const rowClass = block ? 'blocked-row' : (evts.length>0?'expanded':'compact');
+            const rowClick = (!block && evts.length===0) ? `onclick="novoAgendamento('${iso}','${hstr}:00')"` : '';
+            // FIX: Pass 'cid' to generate unique IDs
+            htmlBuffer+=`<div class="timeline-row ${rowClass}" ${rowClick}><div class="time-label">${hstr}:00</div><div class="events-track">${evts.map(e=>`<div class="event-card-time" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'white')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'1px solid #eee'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'none'};">${getEventCardContent(e, cid)}</div>`).join('')}</div></div>`;
+        }
+        htmlBuffer+='</div>';
+    }
+    
+    c.innerHTML = htmlBuffer;
+    
+    const s=document.getElementById('ag-mentorada-select'); 
+    if(s && db.mentoradas.length > 0 && s.options.length <= 1) {
+        s.innerHTML='<option value="">(Pessoal / Manual)</option>'+db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
+    }
+}
+
+// FIX: Added 'cid' to generate unique IDs and prevent duplicate ID bug in Agenda/Home
+function getEventCardContent(e, cid){
+    let title = e.titulo;
+    if(e.mentoradaId){ 
+        const m = db.mentoradas.find(x=>x.id===e.mentoradaId); 
+        if(m){
+            title = getNomeCurto(m.nome);
+            if(m.jornada){ for(let i=4;i>=0;i--){ if(m.jornada[i]&&(m.jornada[i].status==='iniciado'||m.jornada[i].status==='concluido')){ title+=` ${ETAPAS_INFO[i].emoji}`; break; }}}
+        }
+    }
+    
+    let statusIcon = '';
+    if(e.status === 'Realizado') statusIcon = '<i class="fas fa-check-circle" style="color:var(--success)"></i> ';
+    if(e.status === 'Cancelado') statusIcon = '<i class="fas fa-times-circle" style="color:var(--danger)"></i> ';
+    if(e.status === 'Remarcado') statusIcon = '<i class="fas fa-clock" style="color:var(--warning)"></i> ';
+
+    if(e.prioridade) statusIcon = statusIcon.replace(/var\(--(success|danger|warning)\)/g, 'white');
+
+    const uniqueId = `${e.id}-${cid}`;
+
+    return `
+    <div style="flex:1; display:flex; align-items:center; gap:5px; pointer-events:none;">
+        <strong>${e.hora}</strong> ${statusIcon} ${title}
+    </div>
+    <div class="action-menu-container" style="pointer-events:auto;">
+        <button class="btn-icon" onclick="toggleActionMenu(event, '${uniqueId}')" style="width:28px; height:28px; font-size:0.9rem; background:${e.prioridade?'white':'white'}; color:${e.prioridade?'var(--accent)':'var(--text-main)'}; z-index:10;"><i class="fas fa-ellipsis-v"></i></button>
+        <div id="menu-${uniqueId}" class="menu-dropdown" style="color:var(--text-main)">
+            <div class="menu-item" onclick="setEventStatus('${e.id}','Realizado')"><i class="fas fa-check" style="color:green"></i> Concluído</div>
+            <div class="menu-item" onclick="setEventStatus('${e.id}','Remarcado')"><i class="fas fa-clock" style="color:orange"></i> Remarcado</div>
+            <div class="menu-item" onclick="setEventStatus('${e.id}','Cancelado')"><i class="fas fa-times" style="color:red"></i> Cancelado</div>
+            <div class="menu-item" onclick="editarAgendamento('${e.id}')"><i class="fas fa-edit"></i> Editar</div>
+            <div class="menu-item" onclick="excluirAgendamento('${e.id}')"><i class="fas fa-trash" style="color:red"></i> Excluir</div>
+            <div class="menu-item" onclick="enviarZapAgendamento('${e.mentoradaId}','${e.data}','${e.hora}')"><i class="fab fa-whatsapp" style="color:green"></i> WhatsApp</div>
+        </div>
+    </div>`;
+}
+
+function enviarZapAgendamento(mid, data, hora){
+    if(!mid) return alert("Sem mentorada vinculada.");
+    const m = db.mentoradas.find(x=>x.id===mid);
+    if(!m) return;
+    const d = data.split('-'); const dataF = `${d[2]}/${d[1]}`;
+    const texto = `Olá ${m.nome}, tudo bem? Passando para confirmar nosso encontro amanhã dia ${dataF} às ${hora}. Aguardo você! 🚀`;
+    enviarWhatsApp(m.tel, texto);
+}
+function enviarWhatsApp(tel, texto) {
+    if(!tel) return alert("Telefone não cadastrado.");
+    const cleanTel = tel.replace(/\D/g, '');
+    const url = `https://wa.me/55${cleanTel}?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank');
+}
+
+// FIX: Menu flutuante inteligente
+function toggleActionMenu(e, id){ 
+    e.stopPropagation(); 
+    document.querySelectorAll('.menu-dropdown.show').forEach(m => {
+        if(m.id !== `menu-${id}`) m.classList.remove('show');
+    });
+    const menu = document.getElementById(`menu-${id}`);
+    if(menu) {
+        // Cálculo de posição para subir se não couber
+        const btn = e.currentTarget; 
+        const rect = btn.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        
+        if(spaceBelow < 220) {
+            menu.style.top = 'auto';
+            menu.style.bottom = '100%';
+            menu.style.marginTop = '0';
+            menu.style.marginBottom = '5px';
+        } else {
+            menu.style.top = '35px';
+            menu.style.bottom = 'auto';
+            menu.style.marginTop = '0';
+            menu.style.marginBottom = '0';
+        }
+        menu.classList.toggle('show');
+    }
+}
+document.addEventListener('click', ()=>{ document.querySelectorAll('.menu-dropdown').forEach(m=>m.classList.remove('show')); });
+
+function verDiaDetalhe(iso){ 
+    agendaDate=new Date(iso+'T00:00:00'); 
+    agendaView='dia'; 
+    nav('agenda'); 
+}
+
+function novoAgendamento(date, time='08:00'){ document.getElementById('ag-id').value=''; document.getElementById('ag-data').value=date; document.getElementById('ag-hora').value=time; document.getElementById('ag-titulo-manual').value=''; document.getElementById('ag-obs').value=''; document.getElementById('ag-prioridade').checked=false; document.getElementById('ag-cor').value=''; openModal('modalAgendamento'); }
+function bloquearDiaHoje(){ const iso=agendaDate.toISOString().split('T')[0]; document.getElementById('bloqueio-data-input').value=iso; checkBloqueioStatus(iso); document.getElementById('bloqueio-data-input').onchange=function(){checkBloqueioStatus(this.value)}; openModal('modalBloqueio'); }
+function checkBloqueioStatus(iso){ const b=db.bloqueios.find(x=>x.data===iso); document.getElementById('area-bloquear').style.display=b?'none':'block'; document.getElementById('area-desbloquear').style.display=b?'block':'none'; }
+function confirmarBloqueio(){ const d=document.getElementById('bloqueio-data-input').value, m=document.getElementById('bloqueio-motivo').value; if(d&&m){ db.bloqueios.push({data:d,motivo:m}); saveDB(); closeModal('modalBloqueio'); } }
+function desbloquearData(){ const d=document.getElementById('bloqueio-data-input').value; db.bloqueios=db.bloqueios.filter(x=>x.data!==d); saveDB(); closeModal('modalBloqueio'); }
+function salvarAgendamento(){ 
+    const id=document.getElementById('ag-id').value, d=document.getElementById('ag-data').value, h=document.getElementById('ag-hora').value, mid=document.getElementById('ag-mentorada-select').value, tit=mid?db.mentoradas.find(x=>x.id===mid).nome:document.getElementById('ag-titulo-manual').value;
+    const selectedColor = document.getElementById('ag-cor').value;
+    const isPriority = document.getElementById('ag-prioridade').checked;
+    
+    if(d&&h&&tit){ 
+        const evt={
+            id:id||Date.now().toString(), 
+            data:d, 
+            hora:h, 
+            mentoradaId:mid, 
+            titulo:tit, 
+            status:'Agendado', 
+            obs:document.getElementById('ag-obs').value, 
+            prioridade:isPriority, 
+            cor: selectedColor 
+        }; 
+        if(id)db.agenda[db.agenda.findIndex(x=>x.id===id)]=evt; else db.agenda.push(evt); 
+        saveDB(); 
+        limparForm('modalAgendamento');
+        closeModal('modalAgendamento'); 
+    }
+}
+function setEventStatus(id, st){ 
+    const idx=db.agenda.findIndex(x=>x.id===id); 
+    if(idx>=0){ 
+        db.agenda[idx].status=st; 
+        saveDB(); 
+    } 
+}
+function excluirAgendamento(id){ if(confirm("Excluir definitivamente?")){ db.agenda=db.agenda.filter(x=>x.id!==id); saveDB(); } }
+function editarAgendamento(id){ const e=db.agenda.find(x=>x.id===id); document.getElementById('ag-id').value=e.id; document.getElementById('ag-data').value=e.data; document.getElementById('ag-hora').value=e.hora; document.getElementById('ag-mentorada-select').value=e.mentoradaId||''; 
+    if(!e.mentoradaId){ document.getElementById('ag-mentorada-select').style.display='none'; document.getElementById('ag-titulo-manual').style.display='block'; document.getElementById('ag-titulo-manual').value=e.titulo; }
+    else { document.getElementById('ag-mentorada-select').style.display='block'; document.getElementById('ag-titulo-manual').style.display='none'; }
+    document.getElementById('ag-obs').value=e.obs; document.getElementById('ag-prioridade').checked=e.prioridade; document.getElementById('ag-cor').value=e.cor || ''; openModal('modalAgendamento'); }
+function toggleInputManual(){ const s=document.getElementById('ag-mentorada-select'), i=document.getElementById('ag-titulo-manual'); if(s.style.display!=='none'){ s.style.display='none'; i.style.display='block'; i.value=''; } else { s.style.display='block'; i.style.display='none'; s.value=''; } }
+
+// --- DASHBOARD ---
+function renderDashboard(){
+    let destaques = [];
+    for(const m of db.mentoradas){ 
+        if(m.jornada) for(let i=4;i>=0;i--){ 
+            const st=m.jornada[i]; 
+            if(st&&(st.status==='iniciado'||st.status==='concluido')){ 
+                for(let mes=1;mes<=3;mes++){ 
+                    const dm=st.meses?st.meses[mes]:null; 
+                    if(dm&&dm.tarefas&&dm.tarefas.length>0&&dm.tarefas.every(t=>t.done)){ 
+                        destaques.push(getNomeCurto(m.nome)); 
+                        i=-1; break; 
+                    } 
+                } 
+            } 
+        } 
+    }
+    
+    destaques = [...new Set(destaques)];
+    
+    if(destaques.length > 0){
+        document.getElementById('destaque-nome').innerHTML = destaques.join('<br>');
+        document.getElementById('destaque-msg').style.display = 'block';
+        document.getElementById('destaque-msg').innerText = "Parabéns pelo foco total!";
+    } else {
+        document.getElementById('destaque-nome').innerText = "Ninguém ainda";
+        document.getElementById('destaque-msg').innerText = "Conclua 100% das tarefas para aparecer aqui!";
+    }
+
+    const ma=new Date().getMonth(), l=document.getElementById('lista-aniversariantes'); let h='';
+    db.colaboradores.forEach(c=>{ if(c.nasc&&parseInt(c.nasc.split('-')[1])-1===ma) {const d=c.nasc.split('-'); h+=`<div class="aniv-item"><span>${c.nome} <span class="aniv-tag">${c.cargo}</span></span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:green;border-color:green;" onclick="enviarWhatsApp('${c.tel}', 'Parabéns ${c.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
+    db.mentoradas.forEach(m=>{ if(m.nasc&&parseInt(m.nasc.split('-')[1])-1===ma) {const d=m.nasc.split('-'); h+=`<div class="aniv-item"><span>${m.nome}</span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:green;border-color:green;" onclick="enviarWhatsApp('${m.tel}', 'Parabéns ${m.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
+    l.innerHTML=h||'<p style="text-align:center;color:#999;">Sem aniversariantes.</p>';
+}
+
+function renderMentoradas(){
+    const t=document.getElementById('busca-mentorada').value.toLowerCase(), c=document.getElementById('lista-mentoradas'); 
+    const filtered = db.mentoradas.filter(m=>m.nome.toLowerCase().includes(t));
+    c.innerHTML = filtered.map(m => {
+        let cat=db.categorias.find(x=>x.nome===m.categoria)||{cor:'#ccc',nome:''}, emoji='';
+        if(m.jornada)for(let i=4;i>=0;i--)if(m.jornada[i]&&(m.jornada[i].status==='iniciado'||m.jornada[i].status==='concluido')){emoji=ETAPAS_INFO[i].emoji;break;}
+        
+        let sumidaAlert = '';
+        if(m.sessoes && m.sessoes.length > 0){
+            const lastSessao = new Date(m.sessoes[m.sessoes.length-1].data);
+            const diffTime = Math.abs(new Date() - lastSessao);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+            if(diffDays > 30) sumidaAlert = '<span class="status-dot status-sumida" title="Alerta: Sem sessão há mais de 30 dias!"></span>';
+        }
+
+        return `<div class="mentorada-card"><div class="mentorada-info"><img src="${m.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${m.nome} ${emoji} ${sumidaAlert}</h5><small>${m.tel}</small></div></div><div><span class="badge-cat" style="background:${cat.cor}">${cat.nome}</span><button class="btn btn-small" onclick="editMent('${m.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delMent('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`;
+    }).join('');
+
+    document.getElementById('m-categoria').innerHTML=db.categorias.map(c=>`<option value="${c.nome}">${c.nome}</option>`).join('');
+    const selFin = document.getElementById('fin-mentorada');
+    if(selFin) selFin.innerHTML = '<option value="">-- Nenhuma (Despesa Geral) --</option>' + db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
+    // FIX: RenderCharts removed from here to prevent flickering on keyup
+}
+
+function salvarMentorada(){
+    const id=document.getElementById('m-id').value, m={id:id||Date.now().toString(), nome:document.getElementById('m-nome').value, cpf:document.getElementById('m-cpf').value, nasc:document.getElementById('m-nasc').value, tel:document.getElementById('m-tel').value, insta:document.getElementById('m-insta').value, categoria:document.getElementById('m-categoria').value, end:document.getElementById('m-end').value, foto:document.getElementById('m-preview-img').src, jornada:id?db.mentoradas.find(x=>x.id===id).jornada:{}, sessoes:id?db.mentoradas.find(x=>x.id===id).sessoes:[]};
+    if(m.nome){ 
+        if(id)db.mentoradas[db.mentoradas.findIndex(x=>x.id===id)]=m; else db.mentoradas.push(m); 
+        saveDB(); 
+        limparForm('modalMentorada');
+        closeModal('modalMentorada'); 
+    }
+}
+function editMent(id){ const m=db.mentoradas.find(x=>x.id===id); document.getElementById('m-id').value=m.id; document.getElementById('m-nome').value=m.nome; document.getElementById('m-cpf').value=m.cpf||''; document.getElementById('m-nasc').value=m.nasc; document.getElementById('m-tel').value=m.tel; document.getElementById('m-insta').value=m.insta; document.getElementById('m-categoria').value=m.categoria; document.getElementById('m-end').value=m.end; document.getElementById('m-preview-img').src=m.foto||''; currentMentoraId=id; openModal('modalMentorada'); }
+function delMent(id){ if(confirm("Excluir?")){ db.mentoradas=db.mentoradas.filter(x=>x.id!==id); saveDB(); renderMentoradas(); } }
+
+function renderColaboradores(){ 
+    const c=document.getElementById('lista-colaboradores-cards'); if(!c)return; 
+    c.innerHTML = db.colaboradores.map(col => {
+        return `<div class="mentorada-card"><div class="mentorada-info"><img src="${col.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${col.nome}</h5><small>${col.cargo}</small></div></div><div><button class="btn btn-small" onclick="editColab('${col.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delColab('${col.id}')"><i class="fas fa-trash"></i></button></div></div>`; 
+    }).join('');
+}
+function salvarColaborador(){ const id=document.getElementById('c-id').value, c={id:id||Date.now().toString(), nome:document.getElementById('c-nome').value, cargo:document.getElementById('c-cargo').value, nasc:document.getElementById('c-nasc').value, tel:document.getElementById('c-tel').value, end:document.getElementById('c-end').value, foto:document.getElementById('c-preview-img').src}; if(c.nome){ if(id)db.colaboradores[db.colaboradores.findIndex(x=>x.id===id)]=c; else db.colaboradores.push(c); saveDB(); closeModal('modalColaborador'); renderColaboradores(); document.getElementById('c-nome').value=''; document.getElementById('c-cargo').value=''; } }
+function editColab(id){ const c=db.colaboradores.find(x=>x.id===id); document.getElementById('c-id').value=c.id; document.getElementById('c-nome').value=c.nome; document.getElementById('c-cargo').value=c.cargo; document.getElementById('c-nasc').value=c.nasc; document.getElementById('c-tel').value=c.tel; document.getElementById('c-end').value=c.end; document.getElementById('c-preview-img').src=c.foto||''; openModal('modalColaborador'); }
+function delColab(id){ if(confirm("Excluir?")){ db.colaboradores=db.colaboradores.filter(x=>x.id!==id); saveDB(); renderColaboradores(); } }
+function previewFoto(p){ const f=document.getElementById(`${p}-foto-input`).files[0], r=new FileReader(); r.onload=e=>document.getElementById(`${p}-preview-img`).src=e.target.result; if(f)r.readAsDataURL(f); }
+
+function renderCharts(){
+    const c1=document.getElementById('chartCategorias'), c2=document.getElementById('chartFunil');
+    if(window.ch1)window.ch1.destroy(); if(window.ch2)window.ch2.destroy();
+    const cats={}; db.categorias.forEach(c=>cats[c.nome]=0); db.mentoradas.forEach(m=>{if(cats[m.categoria]!==undefined)cats[m.categoria]++});
+    window.ch1=new Chart(c1,{type:'doughnut',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:db.categorias.map(c=>c.cor)}]}});
+    const funnel=[0,0,0,0,0]; db.mentoradas.forEach(m=>{if(m.jornada)for(let i=4;i>=0;i--)if(m.jornada[i]&&(m.jornada[i].status==='iniciado'||m.jornada[i].status==='concluido')){funnel[i]++;break;}});
+    window.ch2=new Chart(c2,{type:'doughnut',data:{labels:ETAPAS_INFO.map(e=>e.nome),datasets:[{label:'Nível',data:funnel,backgroundColor:['#CD7F32','#C0C0C0','#FFD700','#00BFFF','#1a1a1a']}]}});
+}
+
+function renderJornadaSelect(){ document.getElementById('select-jornada-mentorada').innerHTML='<option value="">Selecione...</option>'+db.mentoradas.map(m=>`<option value="${m.id}">${m.nome}</option>`).join(''); document.getElementById('painel-jornada').classList.add('hidden'); }
+function carregarJornada(){ const id=document.getElementById('select-jornada-mentorada').value; if(!id)return; currentMentoraId=id; document.getElementById('painel-jornada').classList.remove('hidden'); const m=db.mentoradas.find(x=>x.id===id); for(let i=0;i<5;i++){ const st=m.jornada?m.jornada[i]:null, btn=document.querySelectorAll('.stage-btn')[i], mk=document.getElementById(`marker-${i}`); btn.classList.remove('active-stage'); mk.style.display='none'; if(st&&(st.status==='concluido'||st.status==='iniciado')){ btn.classList.add('active-stage'); mk.style.display='block'; } } }
+function abrirEtapa(idx){ currentEtapaIdx=idx; currentMesJornada=1; const m=db.mentoradas.find(x=>x.id===currentMentoraId); if(!m.jornada)m.jornada={}; if(!m.jornada[idx])m.jornada[idx]={status:'pendente',meses:{}}; document.getElementById('etapa-titulo-modal').innerText=ETAPAS_INFO[idx].nome.toUpperCase(); const st=m.jornada[idx], bg=document.getElementById('etapa-status-badge'); bg.innerText=st.status.toUpperCase(); bg.style.background=st.status==='concluido'?'var(--success)':'#ccc'; mudarMesEtapa(1); openModal('modalEtapa'); }
+function mudarMesEtapa(mes){ currentMesJornada=mes; document.querySelectorAll('.month-tab').forEach(t=>t.classList.remove('active')); document.getElementById(`tab-mes-${mes}`).classList.add('active'); const m=db.mentoradas.find(x=>x.id===currentMentoraId), et=m.jornada[currentEtapaIdx]; if(!et.meses[mes])et.meses[mes]={subtitulo:'',tarefas:[],feedback:'',fotos:[]}; const d=et.meses[mes]; document.getElementById('etapa-subtitulo').value=d.subtitulo||''; document.getElementById('etapa-feedback').value=d.feedback||''; renderTarefas(d.tarefas); renderGaleriaEtapa(d.fotos); }
+function renderTarefas(t){ const l=document.getElementById('lista-tarefas'); l.innerHTML=''; let done=0; t.forEach((tf,i)=>{ if(tf.done)done++; l.innerHTML+=`<div class="task-item ${tf.done?'done':''}"><input type="checkbox" ${tf.done?'checked':''} onchange="toggleTarefa(${i})"><span>${tf.texto}</span><i class="fas fa-trash" style="margin-left:auto;cursor:pointer;color:#ccc" onclick="delTarefa(${i})"></i></div>`; }); const p=t.length>0?(done/t.length)*100:0; document.getElementById('etapa-progress').style.width=p+'%'; document.getElementById('etapa-progress-text').innerText=Math.round(p)+'%'; }
+function addTarefa(){ const tx=document.getElementById('nova-tarefa').value; if(!tx)return; const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas.push({texto:tx,done:false}); document.getElementById('nova-tarefa').value=''; saveDB(); renderTarefas(m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas); }
+function toggleTarefa(i){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); const t=m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas[i]; t.done=!t.done; saveDB(); renderTarefas(m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas); }
+function delTarefa(i){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas.splice(i,1); saveDB(); renderTarefas(m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas); }
+function setEtapaStatus(st){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].status=st; const d=m.jornada[currentEtapaIdx].meses[currentMesJornada]; d.subtitulo=document.getElementById('etapa-subtitulo').value; d.feedback=document.getElementById('etapa-feedback').value; saveDB(); closeModal('modalEtapa'); carregarJornada(); }
+function addFotoConquista(){ const f=document.getElementById('upload-conquista').files[0], r=new FileReader(); r.onload=e=>{ const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].meses[currentMesJornada].fotos.push(e.target.result); saveDB(); renderGaleriaEtapa(m.jornada[currentEtapaIdx].meses[currentMesJornada].fotos); }; if(f)r.readAsDataURL(f); }
+function renderGaleriaEtapa(f){ document.getElementById('galeria-etapa').innerHTML=(!f||f.length===0)?'<small>Sem fotos.</small>':f.map(x=>`<img src="${x}" style="height:50px; border-radius:4px; cursor:pointer;" onclick="verFotoGrande('${x}')">`).join(''); }
+function verFotoGrande(src){ document.getElementById('foto-expandida').src=src; openModal('modalFoto'); }
+
+// CERTIFICADO (GEOMÉTRICO SEM IMAGEM)
+function gerarCertificado(){
+    const m = db.mentoradas.find(x=>x.id===currentMentoraId); const etapa = ETAPAS_INFO[currentEtapaIdx].nome.toUpperCase();
+    const { jsPDF } = window.jspdf; const doc = new jsPDF('l', 'mm', 'a4');
+    
+    // Desenho Geométrico (Triângulos nos cantos)
+    doc.setFillColor(27, 54, 93); // Azul
+    doc.triangle(0, 0, 100, 0, 0, 100, 'F');
+    doc.triangle(297, 210, 197, 210, 297, 110, 'F');
+    
+    doc.setFillColor(218, 165, 32); // Dourado
+    doc.triangle(0, 0, 70, 0, 0, 70, 'F');
+    doc.triangle(297, 210, 227, 210, 297, 140, 'F');
+
+    // Texto
+    doc.setFont("times", "bold"); doc.setFontSize(30); doc.setTextColor(27, 54, 93); 
+    doc.text("AVANTE MENTORIA", 148.5, 50, null, null, "center");
+    
+    doc.setFontSize(14); doc.setTextColor(218, 165, 32); doc.setFont("helvetica", "normal");
+    doc.text("Impulsionando negócios e carreiras", 148.5, 60, null, null, "center");
+    
+    // FIX: Updated text content as requested
+    doc.setFontSize(16); doc.setTextColor(50); doc.setFont("helvetica", "normal");
+    const textoCert = `Este certificado é concedido a ${m.nome}, pela conclusão da Mentoria Avante - Fase ${etapa}, reconhecendo sua dedicação, evolução e empenho ao longo do processo de aprendizado e desenvolvimento pessoal/profissional. Que este seja mais um passo em sua jornada de crescimento.`;
+    const splitText = doc.splitTextToSize(textoCert, 190);
+    doc.text(splitText, 148.5, 100, null, null, "center");
+    
+    doc.setFontSize(14); doc.setTextColor(100);
+    doc.text(`Local e data: Ribeira do Pombal, ${new Date().toLocaleDateString()}`, 148.5, 145, null, null, "center");
+    
+    doc.setFontSize(12);
+    doc.text("CNPJ: 64.169.362 0001-93", 148.5, 170, null, null, "center");
+    
+    doc.save(`Certificado_${m.nome}.pdf`);
+}
+
+function renderFinanceiro(){
+    finMes = parseInt(document.getElementById('fin-filtro-mes').value); finAno = parseInt(document.getElementById('fin-filtro-ano').value);
+    const l = document.getElementById('lista-financeiro'); let r=0, d=0;
+    const filtered = db.financeiro.filter(f => { const data = new Date(f.vencimento || f.id); return data.getMonth() === finMes && data.getFullYear() === finAno; }).sort((a,b)=>new Date(b.vencimento)-new Date(a.vencimento));
+    l.innerHTML = filtered.map(f => {
+        const v = parseFloat(f.valor); if(f.tipo === 'receita') r += v; else d += v;
+        const nomeVinculo = f.mentoradaId ? (db.mentoradas.find(m=>m.id===f.mentoradaId)?.nome || '-') : 'Geral';
+        return `<div style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+            <div><span style="font-weight:bold; display:block;">${f.desc}</span><span style="font-size:0.8rem; color:#666;">${nomeVinculo} • ${f.metodo||'-'} • ${f.vencimento?f.vencimento.split('-').reverse().join('/'):'-'}</span></div>
+            <div style="display:flex; gap:10px; align-items:center;"><span style="color:${f.tipo==='receita'?'green':'red'}; font-weight:bold;">R$ ${v.toFixed(2)}</span>
+            <button class="btn-icon" style="width:24px;height:24px;font-size:0.7rem;" onclick="editFin(${f.id})"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon" style="width:24px;height:24px;font-size:0.7rem;color:red;border-color:red;" onclick="delFin(${f.id})"><i class="fas fa-trash"></i></button></div>
+        </div>`;
+    }).join('');
+    document.getElementById('fin-receita').innerText = `R$ ${r.toFixed(2)}`; document.getElementById('fin-despesa').innerText = `R$ ${d.toFixed(2)}`; document.getElementById('fin-saldo').innerText = `R$ ${(r-d).toFixed(2)}`;
+}
+function salvarFinanceiro(){ 
+    const id=document.getElementById('fin-id').value, desc=document.getElementById('fin-desc').value, valor=document.getElementById('fin-valor').value, tipo=document.getElementById('fin-tipo').value, vencimento=document.getElementById('fin-vencimento').value, metodo=document.getElementById('fin-metodo').value, mentoradaId=document.getElementById('fin-mentorada').value;
+    if(desc && valor){ 
+        const f = {id:id?parseInt(id):Date.now(), desc, valor, tipo, vencimento, metodo, mentoradaId};
+        if(id){ const idx=db.financeiro.findIndex(x=>x.id==id); db.financeiro[idx]=f; } else db.financeiro.push(f);
+        saveDB(); 
+        limparForm('modalFinanceiro');
+        closeModal('modalFinanceiro'); 
+    } 
+}
+function editFin(id){ const f=db.financeiro.find(x=>x.id===id); document.getElementById('fin-id').value=f.id; document.getElementById('fin-desc').value=f.desc; document.getElementById('fin-valor').value=f.valor; document.getElementById('fin-tipo').value=f.tipo; document.getElementById('fin-vencimento').value=f.vencimento; document.getElementById('fin-metodo').value=f.metodo; document.getElementById('fin-mentorada').value=f.mentoradaId; openModal('modalFinanceiro'); }
+function delFin(id){ if(confirm("Excluir lançamento?")){ db.financeiro=db.financeiro.filter(x=>x.id!==id); saveDB(); renderFinanceiro(); } }
+function gerarRelatorioFinanceiroPDF(){
+    const { jsPDF } = window.jspdf; const doc = new jsPDF();
+    doc.setFontSize(22); doc.setTextColor(27, 54, 93); doc.text("AVANTE MENTORIA", 14, 20);
+    doc.setFontSize(10); doc.setTextColor(100); doc.text("Relatório Financeiro Mensal", 14, 26);
+    doc.line(14, 30, 196, 30);
+    const rows = db.financeiro.filter(f => { const d=new Date(f.vencimento||f.id); return d.getMonth()===finMes && d.getFullYear()===finAno; }).map(f => [
+        f.vencimento?f.vencimento.split('-').reverse().join('/'):'-', f.desc, f.mentoradaId?(db.mentoradas.find(m=>m.id===f.mentoradaId)?.nome||'-'):'Geral', f.metodo||'-', f.tipo.toUpperCase(), `R$ ${parseFloat(f.valor).toFixed(2)}`
+    ]);
+    doc.autoTable({ head: [['Data', 'Descrição', 'Pessoa', 'Método', 'Tipo', 'Valor']], body: rows, startY: 35, theme: 'striped', headStyles: { fillColor: [27, 54, 93] } });
+    doc.save(`Financeiro_Avante.pdf`);
+}
+
+function renderCategorias(){ const l=document.getElementById('lista-categorias'); l.innerHTML=db.categorias.map((c,i)=>`<span class="badge-cat" style="background:${c.cor}; padding:8px 12px; display:inline-flex; align-items:center;">${c.nome} <i class="fas fa-times" style="margin-left:5px;cursor:pointer;" onclick="delCategoria(${i})"></i></span>`).join(''); }
+function addCategoria(){ const n=document.getElementById('nova-cat-nome').value, c=document.getElementById('nova-cat-cor').value; if(n){ db.categorias.push({nome:n,cor:c}); saveDB(); renderCategorias(); document.getElementById('nova-cat-nome').value=''; } }
+function delCategoria(i){ db.categorias.splice(i,1); saveDB(); renderCategorias(); }
+function mudarSenha(){ const s=document.getElementById('nova-senha').value; if(s){ db.pass=s; saveDB(); alert('Senha alterada!'); document.getElementById('nova-senha').value=''; } }
+function backupDados(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:"application/json"})); a.download="backup_avante_v11.json"; a.click(); }
+function restaurarBackup(){
+    const f = document.getElementById('backup-upload').files[0];
+    if(!f) return;
+    const r = new FileReader();
+    r.onload = function(e){
+        try {
+            const d = JSON.parse(e.target.result);
+            if(confirm("Isso substituirá todos os dados atuais. Confirmar?")){
+                localStorage.setItem('avante_db_v11', JSON.stringify(d));
+                location.reload();
+            }
+        } catch(err){ alert('Erro ao restaurar arquivo. Certifique-se que é um backup válido.'); }
+    };
+    r.readAsText(f);
+}
+function resetarSistema(){ if(confirm("APAGAR TUDO?")) { localStorage.removeItem('avante_db_v11'); location.reload(); } }
+</script>
+</body>
+</html>
