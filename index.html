@@ -17,139 +17,170 @@
 <script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
     
 <style id="theme-style">
-/* --- IDENTIDADE ROYAL NAVY (PREMIUM) --- */
+/* --- IDENTIDADE ROYAL NAVY (PREMIUM) + EFEITOS FISIO LIBERTY --- */
 :root {
     --bg-body: #F4F6F8;
-    --sidebar-bg: #1B365D;
+    --sidebar-bg: #1B365D; 
     --sidebar-text: #FFFFFF;
-    --card-bg: #FFFFFF;
-    --input-bg: #FCFCFC;
+    --card-bg: rgba(255, 255, 255, 0.75); /* Efeito Vidro */
+    --input-bg: rgba(255, 255, 255, 0.90); /* Efeito Vidro */
     --accent: #1B365D; 
-    --accent-gold: #DAA520;
+    --accent-gold: #DAA520; 
     --text-main: #333333; 
     --text-light: #666666;
     --success: #10B981;
     --danger: #EF4444;
     --warning: #F59E0B;
-    --priority: #0047AB;
-    --radius: 8px;
-    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --priority: #0047AB; 
+    --radius: 16px; /* Bordas arredondadas luxuosas */
+    --shadow: 0 8px 30px -10px rgba(27, 54, 93, 0.15); /* Sombra suave */
     --font-main: 'Lato', sans-serif;
     --font-title: 'Montserrat', sans-serif;
     --font-serif: 'Playfair Display', serif;
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-main); outline: none; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg-body); display: flex; height: 100vh; overflow: hidden; color: var(--text-main); }
+
+body { 
+    background-color: var(--bg-body); 
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(255, 255, 255, 0.8) 0px, transparent 65%),
+        radial-gradient(at 100% 0%, rgba(218, 165, 32, 0.08) 0px, transparent 65%),
+        radial-gradient(at 100% 100%, rgba(27, 54, 93, 0.05) 0px, transparent 65%),
+        radial-gradient(at 0% 100%, rgba(218, 165, 32, 0.05) 0px, transparent 65%);
+    display: flex; height: 100vh; overflow: hidden; color: var(--text-main); 
+}
 
 .hidden { display: none !important; }
-.btn { padding: 12px 24px; border: none; background: transparent; cursor: pointer; border-radius: var(--radius); font-size: 0.85rem; font-weight: 600; transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-title); }
-.btn:hover { transform: translateY(-2px); }
-.btn-filled { background: var(--accent); color: white; box-shadow: 0 4px 10px rgba(27, 54, 93, 0.3); }
-.btn-filled:hover { background: #142845; opacity: 1; }
+
+/* BOTÕES ESTILO PREMIUM */
+.btn { padding: 12px 24px; border: none; background: transparent; cursor: pointer; border-radius: 12px; font-size: 0.85rem; font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-title); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(27, 54, 93, 0.15); }
+.btn-filled { background: var(--accent); color: white; border: none; }
+.btn-filled:hover { background: #0F203B; color: #ffffff; }
 .btn-danger { background: var(--danger); color: white; }
 .btn-outline { border: 1px solid var(--text-light); color: var(--text-main); }
-.btn-small { padding: 6px 12px; font-size: 0.75rem; border: 1px solid var(--accent); border-radius: 4px; background: white; color: var(--accent); margin-right: 5px; }
-.btn-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid #ddd; cursor: pointer; background: white; color: var(--text-main); transition: 0.1s; }
-.btn-icon:hover { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-small { padding: 8px 14px; font-size: 0.75rem; border: 1px solid rgba(27, 54, 93, 0.2); border-radius: 10px; background: var(--card-bg); color: var(--accent); font-weight: 600; margin-right: 5px; }
+.btn-small:hover { background: rgba(27, 54, 93, 0.05); border-color: transparent; }
+.btn-icon { width: 32px; height: 32px; border-radius: 10px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; background: var(--card-bg); color: var(--accent); transition: 0.3s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+.btn-icon:hover { background: rgba(218, 165, 32, 0.1); color: var(--accent-gold); transform: translateY(-2px); }
 
 /* MENU FLUTUANTE */
 .action-menu-container { position: relative; z-index: 9999; }
-.menu-dropdown { position: absolute; right: 0; top: 35px; background: white; border: 1px solid #eee; box-shadow: 0 5px 25px rgba(0,0,0,0.2); border-radius: 8px; z-index: 10000; width: 180px; display: none; overflow: hidden; animation: popIn 0.1s ease-out; }
+.menu-dropdown { position: absolute; right: 0; top: 35px; background: white; border: 1px solid #eee; box-shadow: 0 5px 25px rgba(0,0,0,0.2); border-radius: 12px; z-index: 10000; width: 180px; display: none; overflow: hidden; animation: popIn 0.1s ease-out; }
 @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 .menu-dropdown.show { display: block; }
 .menu-item { padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.8rem; transition: 0.1s; border-bottom: 1px solid #f9f9f9; color: var(--text-main); }
 .menu-item:hover { background: #f0f0f0; }
 .menu-item:last-child { border-bottom: none; }
 
-.card { background: var(--card-bg); border-radius: var(--radius); padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.05); color: var(--text-main); }
-.card h4, .card h5 { font-family: var(--font-title); margin-bottom: 15px; color: var(--accent); font-weight: 700; font-size: 1.1rem; }
+/* CARDS GLASSMORPHISM */
+.card { background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.8); border-radius: var(--radius); padding: 25px; margin-bottom: 20px; box-shadow: var(--shadow); color: var(--text-main); transition: all 0.3s; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px rgba(27, 54, 93, 0.1); border-color: rgba(218, 165, 32, 0.4); }
+.card h4, .card h5 { font-family: var(--font-title); margin-bottom: 15px; color: var(--accent); font-weight: 700; font-size: 1.2rem; }
 
-input, select, textarea { width: 100%; padding: 12px 15px; margin: 6px 0 14px 0; border: 1px solid #ddd; border-radius: var(--radius); background: var(--input-bg); font-size: 0.9rem; color: var(--text-main); transition: 0.2s; }
-input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(27, 54, 93, 0.1); outline: none; background: white; }
-label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-left: 2px; letter-spacing: 0.5px; }
+/* INPUTS SUAVES E SELECTS PREMIUM */
+input, select, textarea { width: 100%; padding: 12px 15px; margin: 6px 0 14px 0; border: 1px solid rgba(27, 54, 93, 0.1); border-radius: 12px; background: var(--input-bg); font-size: 0.9rem; color: var(--text-main); transition: all 0.3s ease; }
+input:focus, select:focus, textarea:focus { border-color: rgba(218, 165, 32, 0.5); box-shadow: 0 0 0 3px rgba(218, 165, 32, 0.1); outline: none; }
+label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-left: 4px; letter-spacing: 0.5px; opacity: 0.8; }
 
+/* MÁGICA DOS SELECTS PREMIUM */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23DAA520' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 15px center;
+    background-size: 16px;
+    padding-right: 40px !important;
+    cursor: pointer;
+}
+select::-ms-expand { display: none; }
+
+/* LOGIN TELA DE VIDRO */
 #login-screen { position: fixed; inset: 0; background: var(--sidebar-bg); z-index: 9999; display: flex; align-items: center; justify-content: center; flex-direction: column; }
-.login-box { background: white; padding: 40px; border-radius: var(--radius); width: 90%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+.login-box { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 40px; border-radius: 24px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
 .login-brand-area { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 30px; }
 .login-logo { font-size: 3.5rem; color: var(--accent); animation: float 3s ease-in-out infinite; }
 @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
 
 /* SIDEBAR DARK NAVY */
-.sidebar { width: 260px; background: var(--sidebar-bg); border-right: none; display: flex; flex-direction: column; padding: 25px 0; transition: transform 0.3s ease; color: white; }
+.sidebar { width: 260px; background: var(--sidebar-bg); border-right: none; display: flex; flex-direction: column; padding: 25px 0; transition: transform 0.3s ease; color: white; box-shadow: 5px 0 20px rgba(0,0,0,0.1); z-index: 100; }
 .brand { text-align: center; margin-bottom: 30px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .brand h3 { font-family: var(--font-title); color: white; font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 10px; }
-.brand p { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; color: rgba(255,255,255,0.6); font-weight: 600; }
+.brand p { font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; margin-top: 5px; color: var(--accent-gold); font-weight: 600; }
 .nav-menu { flex: 1; padding: 0 12px; overflow-y: auto; }
-.nav-item { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.2s; font-size: 0.9rem; border-radius: var(--radius); margin-bottom: 4px; color: rgba(255,255,255,0.7); font-weight: 500; }
-.nav-item:hover { background: rgba(255,255,255,0.1); color: white; transform: translateX(5px); }
-.nav-item.active { background: var(--accent-gold); color: white; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
-.nav-item.active i { color: white; }
+.nav-item { padding: 12px 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: all 0.3s; font-size: 0.9rem; border-radius: 12px; margin-bottom: 4px; color: rgba(255,255,255,0.7); font-weight: 500; border-left: 3px solid transparent; }
+.nav-item:hover { background: rgba(255,255,255,0.05); color: white; transform: translateX(5px); border-left: 3px solid var(--accent-gold); }
+.nav-item.active { background: rgba(255,255,255,0.1); color: white; font-weight: 700; border-left: 3px solid var(--accent-gold); }
 
 /* MAIN CONTENT */
-.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-.top-bar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); border-bottom: 1px solid rgba(0,0,0,0.05); z-index: 10; gap: 20px; min-height: 70px; }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; transition: all 0.3s ease; }
+.top-bar { padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.4); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.5); z-index: 10; gap: 20px; min-height: 70px; }
 .top-bar h3 { font-family: var(--font-title); font-size: 1.4rem; color: var(--accent); font-weight: 800; margin: 0; letter-spacing: -0.5px; }
 .content { flex: 1; padding: 25px 30px; overflow-y: auto; scroll-behavior: smooth; }
-.tab-content { display: none; animation: fadeIn 0.2s ease-out; }
+.tab-content { display: none; animation: fadeIn 0.4s ease; }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
 /* AGENDA */
-.view-controls { display: flex; background: #eee; border-radius: 30px; padding: 4px; margin-left: 15px; }
-.view-btn { background: transparent; border: none; padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: 0.2s; }
-.view-btn.active { background: var(--accent); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.view-controls { display: flex; background: rgba(255,255,255,0.5); border-radius: 20px; border: 1px solid rgba(255,255,255,0.8); padding: 4px; margin-left: 15px; }
+.view-btn { background: transparent; border: none; padding: 6px 14px; border-radius: 16px; font-size: 0.8rem; font-weight: 600; color: #666; cursor: pointer; transition: 0.3s; }
+.view-btn.active { background: var(--accent); color: white; }
 
 .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; overflow: visible; }
 .cal-header { text-align: center; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; padding-bottom: 5px; }
-.cal-day { background: white; border: 1px solid #eee; border-radius: var(--radius); min-height: 100px; padding: 8px; cursor: pointer; transition: 0.2s; position: relative; overflow: visible; }
-.cal-day:hover { border-color: var(--accent); box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+.cal-day { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.9); border-radius: 14px; min-height: 100px; padding: 8px; cursor: pointer; transition: all 0.2s; position: relative; overflow: visible; }
+.cal-day:hover { border-color: rgba(218, 165, 32, 0.5); box-shadow: 0 4px 10px rgba(0,0,0,0.05); transform: translateY(-2px); }
 .cal-day.today { border: 2px solid var(--accent-gold); }
-.cal-day.blocked { background: #ffebeb; cursor: not-allowed !important; opacity: 0.8; border-color: var(--danger); }
+.cal-day.blocked { background: rgba(255, 235, 235, 0.6); cursor: not-allowed !important; opacity: 0.8; border-color: var(--danger); }
 .cal-day.blocked::after { content: '🔒'; position: absolute; bottom: 5px; right: 5px; font-size: 0.8rem; color: var(--danger); opacity: 0.5; }
-.cal-num { font-weight: 700; font-size: 0.9rem; color: var(--text-main); margin-bottom: 5px; display: block; }
+.cal-num { font-weight: 700; font-size: 0.9rem; color: var(--accent); margin-bottom: 5px; display: block; font-family: var(--font-serif); }
 .cal-dots { display: flex; flex-wrap: wrap; gap: 4px; }
-.cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; transition: transform 0.2s; }
+.cal-dot:hover { transform: scale(1.3); }
 
 .week-view-container { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; overflow: visible; }
-.week-col { background: white; border-radius: 8px; padding: 10px; min-height: 200px; border: 1px solid #eee; overflow: visible; }
-.week-col.blocked-col { background: #ffebeb; border: 1px solid var(--danger); pointer-events: none; }
-.week-header { text-align: center; font-weight: 700; color: var(--text-main); border-bottom: 1px solid #eee; padding-bottom: 8px; margin-bottom: 8px; }
-.week-card { background: #f9f9f9; padding: 10px; border-radius: 6px; border-left: 4px solid var(--accent); margin-bottom: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.1s; color: var(--text-main); box-shadow: 0 2px 5px rgba(0,0,0,0.02); position: relative; overflow: visible; }
+.week-col { background: rgba(255,255,255,0.45); border-radius: 14px; padding: 10px; min-height: 200px; border: 1px solid rgba(255,255,255,0.8); overflow: visible; }
+.week-col.blocked-col { background: rgba(255, 235, 235, 0.4); border: 1px solid var(--danger); pointer-events: none; }
+.week-header { text-align: center; font-weight: 700; color: var(--accent); border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 8px; margin-bottom: 8px; font-size: 0.9rem; }
+.week-card { background: var(--card-bg); padding: 10px; border-radius: 10px; border-left: 4px solid var(--accent); margin-bottom: 8px; font-size: 0.75rem; cursor: pointer; transition: 0.2s; color: var(--text-main); font-weight: 600; box-shadow: 0 2px 5px rgba(0,0,0,0.04); position: relative; overflow: visible; }
+.week-card:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
 
-.timeline-container { background: white; border-radius: 12px; border: 1px solid #eee; overflow: visible; margin-top: 15px; padding-bottom: 100px; } 
-.timeline-row { display: flex; border-bottom: 1px solid #eee; min-height: auto; transition: 0.1s; align-items: stretch; cursor: pointer; position: relative; overflow: visible; }
-.timeline-row:hover { background: #fcfcfc; }
-.timeline-row.blocked-row { background: #ffebeb; cursor: not-allowed; pointer-events: none; }
-.timeline-row.compact { height: 20px; min-height: 20px; background: #fafafa; } 
+.timeline-container { background: rgba(255,255,255,0.45); border-radius: 16px; border: 1px solid rgba(255,255,255,0.8); overflow: visible; margin-top: 15px; padding-bottom: 100px; } 
+.timeline-row { display: flex; border-bottom: 1px solid rgba(0,0,0,0.04); min-height: auto; transition: 0.2s; align-items: stretch; cursor: pointer; position: relative; overflow: visible; }
+.timeline-row:hover { background: rgba(255,255,255,0.6); }
+.timeline-row.blocked-row { background: rgba(255, 235, 235, 0.4); cursor: not-allowed; pointer-events: none; }
+.timeline-row.compact { height: 30px; min-height: 30px; } 
 .timeline-row.expanded { min-height: auto; height: auto; padding: 5px 0; } 
 
-.time-label { width: 75px; border-right: 1px solid #eee; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent); font-size: 0.8rem; background: #f4f6f8; flex-shrink: 0; }
+.time-label { width: 75px; border-right: 1px solid rgba(0,0,0,0.04); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--accent-gold); font-size: 0.8rem; font-family: var(--font-title); flex-shrink: 0; }
 .events-track { flex: 1; padding: 4px; position: relative; display: flex; flex-direction: column; justify-content: center; overflow: visible; }
-.event-card-time { background: white; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; cursor: default; transition: 0.1s; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 2px; border: 1px solid #eee; position: relative; overflow: visible; }
+.event-card-time { background: var(--card-bg); border-left: 4px solid var(--accent); padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; cursor: default; transition: 0.2s; display: flex; justify-content: space-between; align-items: center; color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.05); margin-bottom: 4px; border: 1px solid rgba(255,255,255,1); position: relative; overflow: visible; font-weight: 600; }
+.event-card-time:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.1); transform: translateY(-1px); }
 
 /* MENTORADAS */
-.mentorada-card { display: flex; align-items: center; justify-content: space-between; background: white; padding: 20px; border-radius: var(--radius); margin-bottom: 12px; border: 1px solid #eee; box-shadow: 0 2px 8px rgba(0,0,0,0.03); transition: transform 0.2s; position: relative; }
-.mentorada-card:hover { transform: translateY(-3px); border-color: var(--accent-gold); }
+.mentorada-card { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); padding: 20px; border-radius: var(--radius); margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.8); box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: transform 0.3s; position: relative; }
+.mentorada-card:hover { transform: translateY(-3px); border-color: rgba(218, 165, 32, 0.4); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
 .mentorada-info { display: flex; align-items: center; gap: 15px; }
 .mentorada-img { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; background: #eee; border: 2px solid var(--accent); }
-.badge-cat { padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; color: white; text-transform: uppercase; margin-left: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.badge-cat { padding: 6px 12px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; color: white; text-transform: uppercase; margin-left: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
 .status-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-left: 5px; }
 .status-sumida { background-color: var(--danger); border: 2px solid white; box-shadow: 0 0 0 1px var(--danger); animation: pulse 2s infinite; }
 @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
 
 /* JORNADA PREMIUM */
 .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
-.stage-btn { background: white; border: 1px solid #eee; padding: 25px 15px; border-radius: var(--radius); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.03); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-.stage-btn:hover { transform: translateY(-5px); border-color: var(--accent-gold); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+.stage-btn { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.8); padding: 25px 15px; border-radius: var(--radius); cursor: pointer; text-align: center; transition: all 0.3s; box-shadow: 0 4px 15px rgba(0,0,0,0.04); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.stage-btn:hover { transform: translateY(-5px); border-color: rgba(218, 165, 32, 0.4); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
 .stage-btn i { font-size: 2.2rem; display: block; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1)); }
 .stage-btn span { font-weight: 700; font-size: 0.85rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.5px; }
-.stage-btn.active-stage { border: 2px solid var(--success); background: linear-gradient(to bottom right, #f0fdf4, #ffffff); }
+.stage-btn.active-stage { border: 2px solid var(--success); background: linear-gradient(to bottom right, rgba(16, 185, 129, 0.1), rgba(255, 255, 255, 0.8)); }
 .stage-marker { position: absolute; top: 10px; right: 10px; color: var(--success); display: none; background: white; border-radius: 50%; padding: 2px; }
 .active-stage .stage-marker { display: block; }
 
-.task-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-bottom: 1px solid #f0f0f0; background: #f9f9f9; margin-bottom: 5px; border-radius: 6px; transition: 0.2s; }
-.task-item:hover { background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+.task-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-bottom: 1px solid rgba(0,0,0,0.04); background: rgba(255,255,255,0.5); margin-bottom: 5px; border-radius: 10px; transition: 0.3s; }
+.task-item:hover { background: rgba(255,255,255,0.9); box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
 .task-item input[type="checkbox"] { width: 20px; height: 20px; margin: 0; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
 .task-item span { font-size: 0.95rem; line-height: 1.4; color: var(--text-main); }
 .task-item.done span { text-decoration: line-through; color: #aaa; }
@@ -159,27 +190,27 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 .destaque-box::after { content: ''; position: absolute; top: 0; right: 0; width: 150px; height: 100%; background: linear-gradient(to left, rgba(255,255,255,0.05), transparent); }
 .destaque-info h3 { font-family: var(--font-title); font-size: 1.8rem; margin-bottom: 5px; color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
 .destaque-info p { color: #e2e8f0; font-size: 1rem; font-weight: 500; opacity: 0.9; }
-.aniv-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px solid #eee; align-items: center; }
-.aniv-tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 4px; background: var(--accent); color: white; margin-left: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+.aniv-item { display: flex; justify-content: space-between; padding: 12px; border-bottom: 1px dashed rgba(0,0,0,0.06); align-items: center; }
+.aniv-tag { font-size: 0.65rem; padding: 3px 8px; border-radius: 6px; background: var(--accent); color: white; margin-left: 8px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
 
-.month-tabs { display: flex; background: #eee; padding: 5px; border-radius: 8px; margin-bottom: 20px; }
-.month-tab { flex: 1; text-align: center; padding: 10px; cursor: pointer; border-radius: 6px; font-size: 0.9rem; font-weight: 700; color: #666; transition: 0.2s; text-transform: uppercase; }
-.month-tab.active { background: var(--accent); color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.month-tabs { display: flex; background: rgba(255,255,255,0.5); padding: 6px; border-radius: 12px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.8); }
+.month-tab { flex: 1; text-align: center; padding: 12px; cursor: pointer; border-radius: 10px; font-size: 0.9rem; font-weight: 700; color: var(--text-light); transition: 0.3s; text-transform: uppercase; }
+.month-tab.active { background: var(--accent); color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
 
-.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(4px); animation: fadeIn 0.1s; }
-.modal-content { background: white; width: 95%; max-width: 550px; padding: 30px; border-radius: var(--radius); max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); color: var(--text-main); }
-.close-modal { position: absolute; top: 20px; right: 25px; font-size: 1.5rem; cursor: pointer; color: #999; transition: 0.2s; }
-.close-modal:hover { color: var(--accent); }
+/* MODAIS COM VIDRO */
+.modal { display: none; position: fixed; inset: 0; background: rgba(27, 54, 93, 0.3); z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: fadeIn 0.3s; }
+.modal-content { background: var(--card-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); width: 95%; max-width: 550px; padding: 30px; border-radius: 24px; max-height: 90vh; overflow-y: auto; position: relative; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,1); color: var(--text-main); }
+.close-modal { position: absolute; top: 20px; right: 25px; font-size: 1.5rem; cursor: pointer; color: #999; transition: 0.3s; }
+.close-modal:hover { color: var(--accent); transform: scale(1.1); }
 
-.mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; backdrop-filter: blur(2px); }
+.mobile-overlay { display: none; position: fixed; inset: 0; background: rgba(27, 54, 93, 0.4); z-index: 99; backdrop-filter: blur(5px); }
 #btn-mobile-menu { display: none; font-size: 1.4rem; cursor: pointer; border: none; background: transparent; color: var(--accent); }
 
-/* IMAGEM EXPANDIDA */
-#modalFotoContent { display: flex; align-items: center; justify-content: center; background: transparent; box-shadow: none; padding: 0; }
-#foto-expandida { max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+#modalFotoContent { display: flex; align-items: center; justify-content: center; background: transparent; box-shadow: none; padding: 0; border: none; }
+#foto-expandida { max-width: 100%; max-height: 80vh; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
 
 @media(max-width: 768px){
-    .sidebar { position: fixed; left: -270px; top: 0; height: 100%; z-index: 1000; box-shadow: 5px 0 15px rgba(0,0,0,0.2); }
+    .sidebar { position: fixed; left: -270px; top: 0; height: 100%; z-index: 1000; box-shadow: 5px 0 20px rgba(0,0,0,0.2); border-radius: 0 20px 20px 0; }
     .sidebar.open { left: 0; }
     .mobile-overlay.open { display: block; }
     #btn-mobile-menu { display: block; }
@@ -203,8 +234,8 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
                 <p style="color:var(--accent-gold); font-weight:600; letter-spacing:3px; font-size: 0.85rem; margin:0; text-transform:uppercase;">MENTORIA PREMIUM</p>
             </div>
         </div>
-        <input type="password" id="login-pass" placeholder="Senha de Acesso" style="text-align:center;">
-        <button class="btn btn-filled" style="width:100%; padding:15px; margin-top:10px;" onclick="fazerLogin()">ACESSAR SISTEMA</button>
+        <input type="password" id="login-pass" placeholder="Senha de Acesso" style="text-align:center; padding: 15px; border-radius: 12px; font-size: 1.1rem;">
+        <button class="btn btn-filled" style="width:100%; padding:15px; margin-top:10px; border-radius: 12px;" onclick="fazerLogin()">ACESSAR SISTEMA</button>
     </div>
 </div>
 
@@ -228,7 +259,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
     <header class="top-bar">
         <button id="btn-mobile-menu" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
         <h3 id="page-title">Visão Geral</h3>
-        <div style="font-family:'Courier Prime', monospace; font-weight:700; color:var(--accent);" id="clock">--:--</div>
+        <div style="font-family:var(--font-title); font-weight:700; color:var(--accent-gold); background: var(--input-bg); padding: 8px 15px; border-radius: 12px; border: 1px solid rgba(218, 165, 32, 0.2);" id="clock">--:--</div>
     </header>
 
     <div class="content">
@@ -266,7 +297,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
         </div>
 
         <div id="agenda" class="tab-content">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05); box-shadow: var(--shadow);">
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding: 20px;">
                 <div>
                     <button class="btn btn-filled" onclick="openModal('modalAgendamento')"><i class="fas fa-plus"></i> Novo</button>
                     <button class="btn btn-danger" onclick="bloquearDiaHoje()"><i class="fas fa-lock"></i> Bloqueios</button>
@@ -278,9 +309,9 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
                         <button class="view-btn" id="btn-ag-mes" onclick="mudarView('mes', 'agenda-main-container')">Mês</button>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
-                        <button class="btn btn-outline" style="border:none;" onclick="navegarAgenda(-1)"><i class="fas fa-chevron-left"></i></button>
-                        <span id="agenda-mes-ano-label" style="font-weight: 700; color: var(--text-main); text-transform: uppercase;">JANEIRO 2026</span>
-                        <button class="btn btn-outline" style="border:none;" onclick="navegarAgenda(1)"><i class="fas fa-chevron-right"></i></button>
+                        <button class="btn-icon" onclick="navegarAgenda(-1)"><i class="fas fa-chevron-left"></i></button>
+                        <span id="agenda-mes-ano-label" style="font-weight: 700; color: var(--accent); text-transform: uppercase;">JANEIRO 2026</span>
+                        <button class="btn-icon" onclick="navegarAgenda(1)"><i class="fas fa-chevron-right"></i></button>
                     </div>
                 </div>
             </div>
@@ -333,13 +364,13 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
                         <select id="fin-filtro-ano" onchange="renderFinanceiro()" style="margin:0; min-width:100px;">
                             </select>
                         <button class="btn btn-filled" onclick="openModal('modalFinanceiro')">Lançar</button>
-                        <button class="btn btn-outline" onclick="gerarRelatorioFinanceiroPDF()" title="Exportar PDF"><i class="fas fa-file-pdf"></i></button>
+                        <button class="btn btn-icon" onclick="gerarRelatorioFinanceiroPDF()" title="Exportar PDF"><i class="fas fa-file-pdf"></i></button>
                     </div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px;">
-                    <div style="background: #dcfce7; color: #166534; padding: 20px; border-radius: 12px; text-align: center;">Receitas<br><strong id="fin-receita" style="font-size:1.2rem;">R$ 0,00</strong></div>
-                    <div style="background: #ffebeb; color: #991b1b; padding: 20px; border-radius: 12px; text-align: center;">Despesas<br><strong id="fin-despesa" style="font-size:1.2rem;">R$ 0,00</strong></div>
-                    <div style="background: #e0f2fe; color: #075985; padding: 20px; border-radius: 12px; text-align: center;">Saldo<br><strong id="fin-saldo" style="font-size:1.2rem;">R$ 0,00</strong></div>
+                    <div style="background: rgba(16, 185, 129, 0.1); color: #047857; padding: 20px; border-radius: 16px; text-align: center; border: 1px solid rgba(16, 185, 129, 0.2);">Receitas<br><strong id="fin-receita" style="font-size:1.4rem; font-family:var(--font-serif);">R$ 0,00</strong></div>
+                    <div style="background: rgba(239, 68, 68, 0.1); color: #B91C1C; padding: 20px; border-radius: 16px; text-align: center; border: 1px solid rgba(239, 68, 68, 0.2);">Despesas<br><strong id="fin-despesa" style="font-size:1.4rem; font-family:var(--font-serif);">R$ 0,00</strong></div>
+                    <div style="background: rgba(27, 54, 93, 0.1); color: var(--accent); padding: 20px; border-radius: 16px; text-align: center; border: 1px solid rgba(27, 54, 93, 0.2);">Saldo<br><strong id="fin-saldo" style="font-size:1.4rem; font-family:var(--font-serif);">R$ 0,00</strong></div>
                 </div>
                 <div id="lista-financeiro"></div>
             </div>
@@ -358,7 +389,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
                 <h5>Categorias de Mentoradas</h5>
                 <div style="display:flex; gap:10px; margin-bottom:15px;">
                     <input type="text" id="nova-cat-nome" placeholder="Nome (Ex: Saúde)">
-                    <input type="color" id="nova-cat-cor" value="#1B365D" style="width:50px; padding:2px;">
+                    <input type="color" id="nova-cat-cor" value="#1B365D" style="width:50px; padding:2px; cursor: pointer;">
                     <button class="btn btn-filled" onclick="addCategoria()">Adicionar</button>
                 </div>
                 <div id="lista-categorias" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
@@ -396,7 +427,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
         <div style="display: flex; gap: 5px;">
             <select id="ag-mentorada-select" onchange="checkMentoradaSelect()"></select>
             <input type="text" id="ag-titulo-manual" placeholder="Ou digite o título..." style="display: none;">
-            <button class="btn btn-outline" onclick="toggleInputManual()"><i class="fas fa-keyboard"></i></button>
+            <button class="btn btn-icon" onclick="toggleInputManual()"><i class="fas fa-keyboard"></i></button>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
             <div><label>Data</label><input type="date" id="ag-data"></div>
@@ -412,8 +443,8 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
             <option value="#EDE9FE">Lilás Suave</option>
         </select>
         <label>Observações</label><textarea id="ag-obs" rows="2"></textarea>
-        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
-            <input type="checkbox" id="ag-prioridade" style="width: 20px; height: 20px; margin: 0;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; background: rgba(0, 71, 171, 0.05); padding: 10px; border-radius: 12px;">
+            <input type="checkbox" id="ag-prioridade" style="width: 20px; height: 20px; margin: 0; cursor: pointer;">
             <label style="margin: 0; color: var(--priority); font-weight: 800;">MARCAR COMO PRIORIDADE</label>
         </div>
         <button class="btn btn-filled" style="width: 100%;" onclick="salvarAgendamento()">Salvar</button>
@@ -423,15 +454,18 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 <div id="modalMentorada" class="modal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('modalMentorada')">&times;</span>
-        <h4>Cadastro de Mentorada</h4>
+        <h4 style="text-align: center;">Cadastro de Mentorada</h4>
         <input type="hidden" id="m-id">
-        <div style="text-align: center; margin-bottom: 15px;">
-            <img id="m-preview-img" src="" style="width: 90px; height: 90px; border-radius: 50%; background: #eee; object-fit: cover; border: 3px solid var(--accent);">
-            <br><label for="m-foto-input" style="cursor: pointer; color: var(--accent); margin-top:5px; display:inline-block;">Alterar Foto</label>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img id="m-preview-img" src="" style="width: 100px; height: 100px; border-radius: 50%; background: var(--input-bg); object-fit: cover; border: 3px solid var(--accent); padding: 3px;">
+            <br><label for="m-foto-input" style="cursor: pointer; color: var(--accent); margin-top:8px; display:inline-block; font-weight: 800;"><i class="fas fa-camera"></i> Alterar Foto</label>
             <input type="file" id="m-foto-input" accept="image/*" style="display: none;" onchange="previewFoto('m')">
         </div>
         <label>Nome Completo</label><input type="text" id="m-nome">
-        <label>CPF</label><input type="text" id="m-cpf">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div><label>CPF</label><input type="text" id="m-cpf" placeholder="Opcional"></div>
+            <div><label>CNPJ / MEI</label><input type="text" id="m-mei" placeholder="Opcional"></div>
+        </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
             <div><label>Nascimento</label><input type="date" id="m-nasc"></div>
             <div><label>Telefone</label><input type="tel" id="m-tel"></div>
@@ -441,18 +475,18 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
             <div><label>Categoria</label><select id="m-categoria"></select></div>
         </div>
         <label>Endereço</label><input type="text" id="m-end">
-        <button class="btn btn-filled" style="width: 100%; margin-top:10px;" onclick="salvarMentorada()">Salvar Mentorada</button>
+        <button class="btn btn-filled" style="width: 100%; margin-top:15px;" onclick="salvarMentorada()">Salvar Mentorada</button>
     </div>
 </div>
 
 <div id="modalColaborador" class="modal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('modalColaborador')">&times;</span>
-        <h4>Cadastro de Colaborador</h4>
+        <h4 style="text-align: center;">Cadastro de Colaborador</h4>
         <input type="hidden" id="c-id">
-        <div style="text-align: center; margin-bottom: 15px;">
-            <img id="c-preview-img" src="" style="width: 90px; height: 90px; border-radius: 50%; background: #eee; object-fit: cover; border: 3px solid var(--accent);">
-            <br><label for="c-foto-input" style="cursor: pointer; color: var(--accent); margin-top:5px; display:inline-block;">Alterar Foto</label>
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img id="c-preview-img" src="" style="width: 100px; height: 100px; border-radius: 50%; background: var(--input-bg); object-fit: cover; border: 3px solid var(--accent); padding: 3px;">
+            <br><label for="c-foto-input" style="cursor: pointer; color: var(--accent); margin-top:8px; display:inline-block; font-weight: 800;"><i class="fas fa-camera"></i> Alterar Foto</label>
             <input type="file" id="c-foto-input" accept="image/*" style="display: none;" onchange="previewFoto('c')">
         </div>
         <label>Nome Completo</label><input type="text" id="c-nome">
@@ -462,16 +496,16 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
             <div><label>Telefone</label><input type="tel" id="c-tel"></div>
         </div>
         <label>Endereço</label><input type="text" id="c-end">
-        <button class="btn btn-filled" style="width: 100%; margin-top:10px;" onclick="salvarColaborador()">Salvar Colaborador</button>
+        <button class="btn btn-filled" style="width: 100%; margin-top:15px;" onclick="salvarColaborador()">Salvar Colaborador</button>
     </div>
 </div>
 
 <div id="modalEtapa" class="modal">
     <div class="modal-content" style="max-width: 650px;">
         <span class="close-modal" onclick="closeModal('modalEtapa')">&times;</span>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-right: 30px;">
-            <h4 id="etapa-titulo-modal" style="margin: 0;">ETAPA</h4>
-            <div id="etapa-status-badge" class="badge-cat" style="background: #ccc;">Não Iniciado</div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-right: 30px;">
+            <h4 id="etapa-titulo-modal" style="margin: 0; font-size: 1.5rem;">ETAPA</h4>
+            <div id="etapa-status-badge" class="badge-cat" style="background: #ccc; font-size: 0.8rem; padding: 8px 16px;">Não Iniciado</div>
         </div>
         
         <div class="month-tabs">
@@ -483,17 +517,17 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
         <label>Foco do Mês</label>
         <input type="text" id="etapa-subtitulo" placeholder="Ex: Fase de Estruturação...">
 
-        <div class="progress-bar-container" style="background:#eee; height:10px; border-radius:5px; margin:10px 0; overflow:hidden;">
-            <div id="etapa-progress" style="height:100%; background:var(--success); width:0%; transition:0.5s;"></div>
+        <div class="progress-bar-container" style="background: rgba(0,0,0,0.05); height:12px; border-radius:6px; margin:15px 0 5px 0; overflow:hidden; border: 1px solid rgba(0,0,0,0.1);">
+            <div id="etapa-progress" style="height:100%; background: linear-gradient(90deg, var(--success), #34D399); width:0%; transition:0.5s;"></div>
         </div>
-        <small id="etapa-progress-text" style="display:block; text-align:right; margin-bottom:15px; font-weight:700;">0%</small>
+        <small id="etapa-progress-text" style="display:block; text-align:right; margin-bottom:20px; font-weight:800; color: var(--accent);">0%</small>
 
         <label>Tarefas</label>
         <div style="display: flex; gap: 10px; margin-bottom: 10px;">
             <input type="text" id="nova-tarefa" placeholder="Nova tarefa..." style="margin: 0;">
             <button class="btn btn-filled" onclick="addTarefa()"><i class="fas fa-plus"></i></button>
         </div>
-        <div id="lista-tarefas" style="max-height: 180px; overflow-y: auto; margin-bottom: 20px;"></div>
+        <div id="lista-tarefas" style="max-height: 200px; overflow-y: auto; margin-bottom: 20px; padding-right: 5px;"></div>
 
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
             <div>
@@ -502,51 +536,51 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
             </div>
             <div>
                 <label>Galeria (Mês)</label>
-                <input type="file" id="upload-conquista" accept="image/*" onchange="addFotoConquista()">
-                <div id="galeria-etapa" style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;"></div>
+                <input type="file" id="upload-conquista" accept="image/*" onchange="addFotoConquista()" style="padding: 8px;">
+                <div id="galeria-etapa" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;"></div>
             </div>
         </div>
 
-        <div style="display: flex; gap: 10px; margin-top: 20px;">
-            <button class="btn btn-outline" style="flex: 1;" onclick="setEtapaStatus('iniciado')">Iniciar Fase</button>
+        <div style="display: flex; gap: 10px; margin-top: 25px;">
+            <button class="btn btn-outline" style="flex: 1; border: 2px solid var(--accent);" onclick="setEtapaStatus('iniciado')">Iniciar Fase</button>
             <button class="btn btn-filled" style="background:var(--success); flex: 1;" onclick="setEtapaStatus('concluido')">Concluir Mês 🎉</button>
         </div>
-        <button class="btn btn-outline" style="width:100%; margin-top:10px; border-color:var(--accent); color:var(--accent);" onclick="gerarCertificado()"><i class="fas fa-certificate"></i> Gerar Certificado desta Etapa</button>
+        <button class="btn btn-outline" style="width:100%; margin-top:10px; border:none; background: rgba(218, 165, 32, 0.1); color:var(--accent-gold);" onclick="gerarCertificado()"><i class="fas fa-certificate"></i> Gerar Certificado Oficial</button>
     </div>
 </div>
 
 <div id="modalBloqueio" class="modal">
-    <div class="modal-content" style="max-width: 400px;">
-        <h4>Gestão de Bloqueios</h4>
-        <input type="date" id="bloqueio-data-input" style="margin-bottom:10px;">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+        <h4 style="margin-bottom: 20px;">Gestão de Bloqueios</h4>
+        <input type="date" id="bloqueio-data-input" style="margin-bottom:15px; text-align: center;">
         <div id="area-bloquear">
-            <label>Motivo</label>
+            <label style="text-align: left; display: block;">Motivo</label>
             <input type="text" id="bloqueio-motivo" placeholder="Ex: Feriado, Viagem...">
-            <button class="btn btn-danger" style="width:100%;" onclick="confirmarBloqueio()">BLOQUEAR DATA</button>
+            <button class="btn btn-danger" style="width:100%; padding: 12px; margin-top: 10px;" onclick="confirmarBloqueio()">BLOQUEAR DATA</button>
         </div>
         <div id="area-desbloquear" style="display:none;">
-            <p style="color:var(--danger); font-weight:bold; margin-bottom:15px;">DATA BLOQUEADA</p>
-            <button class="btn btn-outline" style="width:100%; border-color:var(--success); color:var(--success);" onclick="desbloquearData()">DESBLOQUEAR DATA</button>
+            <p style="color:var(--danger); font-weight:bold; margin-bottom:15px; font-size: 1.1rem;"><i class="fas fa-lock"></i> DATA BLOQUEADA</p>
+            <button class="btn btn-outline" style="width:100%; border:2px solid var(--success); color:var(--success); padding: 12px;" onclick="desbloquearData()">DESBLOQUEAR DATA</button>
         </div>
-        <button class="btn" style="width:100%; margin-top:10px;" onclick="closeModal('modalBloqueio')">Cancelar</button>
+        <button class="btn" style="width:100%; margin-top:15px; border: 1px solid rgba(0,0,0,0.1);" onclick="closeModal('modalBloqueio')">Cancelar</button>
     </div>
 </div>
 
 <div id="modalFinanceiro" class="modal">
     <div class="modal-content">
         <span class="close-modal" onclick="closeModal('modalFinanceiro')">&times;</span>
-        <h4>Novo Lançamento</h4>
+        <h4 style="text-align: center; margin-bottom: 20px;">Novo Lançamento</h4>
         <input type="hidden" id="fin-id">
         <label>Descrição / Título</label><input type="text" id="fin-desc">
         <label>Valor (R$)</label><input type="number" id="fin-valor" step="0.01">
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
             <div><label>Tipo</label><select id="fin-tipo"><option value="receita">Receita</option><option value="despesa">Despesa</option></select></div>
             <div><label>Vencimento</label><input type="date" id="fin-vencimento"></div>
         </div>
         <label>Vincular Mentorada (Opcional)</label><select id="fin-mentorada"><option value="">-- Nenhuma (Despesa Geral) --</option></select>
         <label>Forma de Pagamento</label>
         <select id="fin-metodo"><option>Pix</option><option>Cartão de Crédito</option><option>À Vista (Dinheiro)</option><option>Boleto</option></select>
-        <button class="btn btn-filled" style="width:100%; margin-top:15px;" onclick="salvarFinanceiro()">Salvar</button>
+        <button class="btn btn-filled" style="width:100%; margin-top:20px; padding: 12px;" onclick="salvarFinanceiro()">Salvar Lançamento</button>
     </div>
 </div>
 
@@ -557,7 +591,7 @@ label { font-size: 0.7rem; font-weight: 700; color: var(--accent); text-transfor
 </div>
 
 <script>
-// --- CONFIGURAÇÃO DO FIREBASE (NUVEM) ---
+// --- CONFIGURAÇÃO DO FIREBASE (NUVEM) - INTOCÁVEL ---
 const firebaseConfig = {
   apiKey: "AIzaSyA_0uo1wwpSm_jpd4jf5b6iq6yXBc_y37Y",
   authDomain: "avante-mentoria.firebaseapp.com",
@@ -608,6 +642,18 @@ function aplicarMascaras() {
             v = v.replace(/(\d{3})(\d)/,"$1.$2");
             v = v.replace(/(\d{3})(\d)/,"$1.$2");
             v = v.replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+            e.target.value = v;
+        });
+    }
+    // MASCARA CNPJ/MEI
+    const meiInput = document.getElementById('m-mei');
+    if(meiInput) {
+        meiInput.addEventListener('input', function(e) {
+            let v = e.target.value.replace(/\D/g,"");
+            v = v.replace(/^(\d{2})(\d)/,"$1.$2");
+            v = v.replace(/^(\d{2})\.(\d{3})(\d)/,"$1.$2.$3");
+            v = v.replace(/\.(\d{3})(\d)/,".$1/$2");
+            v = v.replace(/(\d{4})(\d)/,"$1-$2");
             e.target.value = v;
         });
     }
@@ -714,7 +760,6 @@ function nav(tabId){
     else if(tabId==='config') renderCategorias();
 }
 
-// AUDITORIA: Salva apenas no Firebase (Proteção para 1000 pacientes sem crash de memória)
 async function saveDB(){ 
     try {
         await dbNuvem.set(db);
@@ -777,7 +822,7 @@ function renderAgenda(cid, view, dateContext){
         const dim=new Date(y,m+1,0).getDate(), fd=new Date(y,m,1).getDay();
         htmlBuffer='<div class="calendar-grid">'; 
         ['DOM','SEG','TER','QUA','QUI','SEX','SAB'].forEach(hd=>htmlBuffer+=`<div class="cal-header">${hd}</div>`);
-        for(let i=0;i<fd;i++) htmlBuffer+='<div class="cal-day" style="background:transparent;cursor:default;border:none;"></div>';
+        for(let i=0;i<fd;i++) htmlBuffer+='<div class="cal-day" style="background:transparent;cursor:default;border:none;box-shadow:none;"></div>';
         for(let i=1;i<=dim;i++){
             const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(i).padStart(2,'0')}`;
             const block=db.bloqueios.find(b=>b.data===iso); 
@@ -797,7 +842,7 @@ function renderAgenda(cid, view, dateContext){
             const evts=db.agenda.filter(a=>a.data===iso).sort((a,b)=>a.hora.localeCompare(b.hora));
             const colClick = block ? '' : `onclick="novoAgendamento('${iso}')"`;
             htmlBuffer+=`<div class="week-col ${block?'blocked-col':''}" ${colClick}><div class="week-header">${curr.getDate()}/${curr.getMonth()+1}</div>
-            ${evts.map(e=>`<div class="week-card" onclick="event.stopPropagation();" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'#ffffff')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'none'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'0 2px 5px rgba(0,0,0,0.05)'};">${getEventCardContent(e, cid)}</div>`).join('')}</div>`;
+            ${evts.map(e=>`<div class="week-card" onclick="event.stopPropagation();" style="border-left:4px solid ${e.prioridade?'#0047AB':(e.cor||'#DAA520')}; background:${e.prioridade?'rgba(0, 71, 171, 0.1)':'var(--card-bg)'}; color:${e.prioridade?'var(--priority)':'var(--text-main)'};">${getEventCardContent(e, cid)}</div>`).join('')}</div>`;
         }
         htmlBuffer+='</div>';
     } else {
@@ -808,7 +853,7 @@ function renderAgenda(cid, view, dateContext){
             const hstr=String(hh).padStart(2,'0'); const evts=db.agenda.filter(a=>a.data===iso && a.hora.startsWith(hstr));
             const rowClass = block ? 'blocked-row' : (evts.length>0?'expanded':'compact');
             const rowClick = (!block && evts.length===0) ? `onclick="novoAgendamento('${iso}','${hstr}:00')"` : '';
-            htmlBuffer+=`<div class="timeline-row ${rowClass}" ${rowClick}><div class="time-label">${hstr}:00</div><div class="events-track">${evts.map(e=>`<div class="event-card-time" style="border-left:4px solid ${e.prioridade?'#fff':(e.cor||'#DAA520')}; background:${e.prioridade?'#0047AB':(e.cor||'white')}; color:${e.prioridade?'white':'var(--text-main)'}; border:${e.prioridade?'2px solid #fff':'1px solid #eee'}; box-shadow:${e.prioridade?'0 0 5px rgba(0,71,171,0.5)':'none'};">${getEventCardContent(e, cid)}</div>`).join('')}</div></div>`;
+            htmlBuffer+=`<div class="timeline-row ${rowClass}" ${rowClick}><div class="time-label">${hstr}:00</div><div class="events-track">${evts.map(e=>`<div class="event-card-time" style="border-left:4px solid ${e.prioridade?'#0047AB':(e.cor||'#DAA520')}; background:${e.prioridade?'rgba(0, 71, 171, 0.1)':'var(--card-bg)'}; color:${e.prioridade?'var(--priority)':'var(--text-main)'};">${getEventCardContent(e, cid)}</div>`).join('')}</div></div>`;
         }
         htmlBuffer+='</div>';
     }
@@ -817,7 +862,6 @@ function renderAgenda(cid, view, dateContext){
     
     const s=document.getElementById('ag-mentorada-select'); 
     if(s && db.mentoradas.length > 0 && s.options.length <= 1) {
-        // ORDEM ALFABÉTICA NO DROPDOWN DA AGENDA
         const sortedMent = db.mentoradas.slice().sort((a, b) => a.nome.localeCompare(b.nome));
         s.innerHTML='<option value="">(Pessoal / Manual)</option>'+sortedMent.map(m=>`<option value="${m.id}">${m.nome}</option>`).join('');
     }
@@ -838,16 +882,14 @@ function getEventCardContent(e, cid){
     if(e.status === 'Cancelado') statusIcon = '<i class="fas fa-times-circle" style="color:var(--danger)"></i> ';
     if(e.status === 'Remarcado') statusIcon = '<i class="fas fa-clock" style="color:var(--warning)"></i> ';
 
-    if(e.prioridade) statusIcon = statusIcon.replace(/var\(--(success|danger|warning)\)/g, 'white');
-
     const uniqueId = `${e.id}-${cid}`;
 
     return `
     <div style="flex:1; display:flex; align-items:center; gap:5px; pointer-events:none;">
-        <strong>${e.hora}</strong> ${statusIcon} ${title}
+        <strong style="background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 4px;">${e.hora}</strong> ${statusIcon} ${title}
     </div>
     <div class="action-menu-container" style="pointer-events:auto;">
-        <button class="btn-icon" onclick="toggleActionMenu(event, '${uniqueId}')" style="width:28px; height:28px; font-size:0.9rem; background:${e.prioridade?'white':'white'}; color:${e.prioridade?'var(--accent)':'var(--text-main)'}; z-index:10;"><i class="fas fa-ellipsis-v"></i></button>
+        <button class="btn-icon" onclick="toggleActionMenu(event, '${uniqueId}')" style="width:28px; height:28px; font-size:0.9rem; z-index:10; background: transparent;"><i class="fas fa-ellipsis-v"></i></button>
         <div id="menu-${uniqueId}" class="menu-dropdown" style="color:var(--text-main)">
             <div class="menu-item" onclick="setEventStatus('${e.id}','Realizado')"><i class="fas fa-check" style="color:green"></i> Concluído</div>
             <div class="menu-item" onclick="setEventStatus('${e.id}','Remarcado')"><i class="fas fa-clock" style="color:orange"></i> Remarcado</div>
@@ -864,7 +906,7 @@ function enviarZapAgendamento(mid, data, hora){
     const m = db.mentoradas.find(x=>x.id===mid);
     if(!m) return;
     const d = data.split('-'); const dataF = `${d[2]}/${d[1]}`;
-    const texto = `Olá ${m.nome}, tudo bem? Passando para confirmar nosso encontro amanhã dia ${dataF} às ${hora}. Aguardo você! 🚀`;
+    const texto = `Olá ${m.nome.split(' ')[0]}, tudo bem? Passando para confirmar nosso encontro no dia ${dataF} às ${hora}. Aguardo você! 🚀`;
     enviarWhatsApp(m.tel, texto);
 }
 function enviarWhatsApp(tel, texto) {
@@ -997,8 +1039,8 @@ function renderDashboard(){
     }
 
     const ma=new Date().getMonth(), l=document.getElementById('lista-aniversariantes'); let h='';
-    db.colaboradores.forEach(c=>{ if(c.nasc&&parseInt(c.nasc.split('-')[1])-1===ma) {const d=c.nasc.split('-'); h+=`<div class="aniv-item"><span>${c.nome} <span class="aniv-tag">${c.cargo}</span></span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:green;border-color:green;" onclick="enviarWhatsApp('${c.tel}', 'Parabéns ${c.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
-    db.mentoradas.forEach(m=>{ if(m.nasc&&parseInt(m.nasc.split('-')[1])-1===ma) {const d=m.nasc.split('-'); h+=`<div class="aniv-item"><span>${m.nome}</span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:green;border-color:green;" onclick="enviarWhatsApp('${m.tel}', 'Parabéns ${m.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
+    db.colaboradores.forEach(c=>{ if(c.nasc&&parseInt(c.nasc.split('-')[1])-1===ma) {const d=c.nasc.split('-'); h+=`<div class="aniv-item"><span>${c.nome} <span class="aniv-tag">${c.cargo}</span></span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:var(--success);" onclick="enviarWhatsApp('${c.tel}', 'Parabéns ${c.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
+    db.mentoradas.forEach(m=>{ if(m.nasc&&parseInt(m.nasc.split('-')[1])-1===ma) {const d=m.nasc.split('-'); h+=`<div class="aniv-item"><span>${m.nome}</span><div style="display:flex;gap:5px;"><span>${d[2]}/${d[1]}</span><button class="btn-icon" style="color:var(--success);" onclick="enviarWhatsApp('${m.tel}', 'Parabéns ${m.nome}! 🎂')"><i class="fab fa-whatsapp"></i></button></div></div>`;} });
     l.innerHTML=h||'<p style="text-align:center;color:#999;">Sem aniversariantes.</p>';
 }
 
@@ -1026,7 +1068,7 @@ function renderMentoradas(){
                 if(diffDays > 30) sumidaAlert = '<span class="status-dot status-sumida" title="Alerta: Sem sessão há mais de 30 dias!"></span>';
             }
 
-            return `<div class="mentorada-card"><div class="mentorada-info"><img src="${m.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${m.nome} ${emoji} ${sumidaAlert}</h5><small>${m.tel}</small></div></div><div><span class="badge-cat" style="background:${cat.cor}">${cat.nome}</span><button class="btn btn-small" onclick="editMent('${m.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delMent('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`;
+            return `<div class="mentorada-card"><div class="mentorada-info"><img src="${m.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5 style="margin-bottom:0;">${m.nome} ${emoji} ${sumidaAlert}</h5><small style="color:var(--text-light);">${m.tel} ${m.mei ? ` • MEI: ${m.mei}` : ''}</small></div></div><div><span class="badge-cat" style="background:${cat.cor}">${cat.nome}</span><button class="btn btn-small" onclick="editMent('${m.id}')" style="margin-left: 10px;"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:var(--danger); border-color:transparent;" onclick="delMent('${m.id}')"><i class="fas fa-trash"></i></button></div></div>`;
         }).join('');
     }
 
@@ -1038,7 +1080,8 @@ function renderMentoradas(){
 }
 
 function salvarMentorada(){
-    const id=document.getElementById('m-id').value, m={id:id||Date.now().toString(), nome:document.getElementById('m-nome').value, cpf:document.getElementById('m-cpf').value, nasc:document.getElementById('m-nasc').value, tel:document.getElementById('m-tel').value, insta:document.getElementById('m-insta').value, categoria:document.getElementById('m-categoria').value, end:document.getElementById('m-end').value, foto:document.getElementById('m-preview-img').src, jornada:id?db.mentoradas.find(x=>x.id===id).jornada:{}, sessoes:id?db.mentoradas.find(x=>x.id===id).sessoes:[]};
+    // INJEÇÃO DA PROTEÇÃO DO CAMPO MEI AQUI:
+    const id=document.getElementById('m-id').value, m={id:id||Date.now().toString(), nome:document.getElementById('m-nome').value, cpf:document.getElementById('m-cpf').value, mei:document.getElementById('m-mei').value, nasc:document.getElementById('m-nasc').value, tel:document.getElementById('m-tel').value, insta:document.getElementById('m-insta').value, categoria:document.getElementById('m-categoria').value, end:document.getElementById('m-end').value, foto:document.getElementById('m-preview-img').src, jornada:id?db.mentoradas.find(x=>x.id===id).jornada:{}, sessoes:id?db.mentoradas.find(x=>x.id===id).sessoes:[]};
     if(m.nome){ 
         if(id)db.mentoradas[db.mentoradas.findIndex(x=>x.id===id)]=m; else db.mentoradas.push(m); 
         saveDB(); 
@@ -1064,7 +1107,7 @@ function salvarColaborador(){
     }
 }
     
-function editMent(id){ const m=db.mentoradas.find(x=>x.id===id); document.getElementById('m-id').value=m.id; document.getElementById('m-nome').value=m.nome; document.getElementById('m-cpf').value=m.cpf||''; document.getElementById('m-nasc').value=m.nasc; document.getElementById('m-tel').value=m.tel; document.getElementById('m-insta').value=m.insta; document.getElementById('m-categoria').value=m.categoria; document.getElementById('m-end').value=m.end; document.getElementById('m-preview-img').src=m.foto||''; currentMentoraId=id; openModal('modalMentorada'); }
+function editMent(id){ const m=db.mentoradas.find(x=>x.id===id); document.getElementById('m-id').value=m.id; document.getElementById('m-nome').value=m.nome; document.getElementById('m-cpf').value=m.cpf||''; document.getElementById('m-mei').value=m.mei||''; document.getElementById('m-nasc').value=m.nasc; document.getElementById('m-tel').value=m.tel; document.getElementById('m-insta').value=m.insta; document.getElementById('m-categoria').value=m.categoria; document.getElementById('m-end').value=m.end; document.getElementById('m-preview-img').src=m.foto||''; currentMentoraId=id; openModal('modalMentorada'); }
 function delMent(id){ if(confirm("Excluir?")){ db.mentoradas=db.mentoradas.filter(x=>x.id!==id); saveDB(); renderMentoradas(); } }
 
 function renderColaboradores(){ 
@@ -1074,14 +1117,13 @@ function renderColaboradores(){
     const sortedColabs = db.colaboradores.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
 
     c.innerHTML = sortedColabs.map(col => {
-        return `<div class="mentorada-card"><div class="mentorada-info"><img src="${col.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5>${col.nome}</h5><small>${col.cargo}</small></div></div><div><button class="btn btn-small" onclick="editColab('${col.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:red;border-color:red" onclick="delColab('${col.id}')"><i class="fas fa-trash"></i></button></div></div>`; 
+        return `<div class="mentorada-card"><div class="mentorada-info"><img src="${col.foto||''}" class="mentorada-img" onerror="this.src='https://via.placeholder.com/50'"><div><h5 style="margin-bottom:0;">${col.nome}</h5><small style="color:var(--text-light);">${col.cargo}</small></div></div><div><button class="btn btn-small" onclick="editColab('${col.id}')"><i class="fas fa-edit"></i></button><button class="btn btn-small" style="color:var(--danger); border-color:transparent;" onclick="delColab('${col.id}')"><i class="fas fa-trash"></i></button></div></div>`; 
     }).join('');
 }
 
 function editColab(id){ const c=db.colaboradores.find(x=>x.id===id); document.getElementById('c-id').value=c.id; document.getElementById('c-nome').value=c.nome; document.getElementById('c-cargo').value=c.cargo; document.getElementById('c-nasc').value=c.nasc; document.getElementById('c-tel').value=c.tel; document.getElementById('c-end').value=c.end; document.getElementById('c-preview-img').src=c.foto||''; openModal('modalColaborador'); }
 function delColab(id){ if(confirm("Excluir?")){ db.colaboradores=db.colaboradores.filter(x=>x.id!==id); saveDB(); renderColaboradores(); } }
 
-// AUDITORIA: Compressão Severa para suportar 1000 fotos sem travar o Google
 function previewFoto(p){ 
     const f = document.getElementById(`${p}-foto-input`).files[0];
     if(!f) return;
@@ -1090,13 +1132,13 @@ function previewFoto(p){
         const img = new Image();
         img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 120; // Reduzido para ficar levíssimo na nuvem
+            const MAX_WIDTH = 120; // Super leve para nuvem
             const scaleSize = MAX_WIDTH / img.width;
             canvas.width = MAX_WIDTH;
             canvas.height = img.height * scaleSize;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            document.getElementById(`${p}-preview-img`).src = canvas.toDataURL('image/jpeg', 0.5); // Compressão forte
+            document.getElementById(`${p}-preview-img`).src = canvas.toDataURL('image/jpeg', 0.5);
         };
         img.src = e.target.result;
     }; 
@@ -1151,7 +1193,7 @@ function addTarefa(){ const tx=document.getElementById('nova-tarefa').value; if(
 function toggleTarefa(i){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); const t=m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas[i]; t.done=!t.done; saveDB(); renderTarefas(m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas); }
 function delTarefa(i){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas.splice(i,1); saveDB(); renderTarefas(m.jornada[currentEtapaIdx].meses[currentMesJornada].tarefas); }
 function setEtapaStatus(st){ const m=db.mentoradas.find(x=>x.id===currentMentoraId); m.jornada[currentEtapaIdx].status=st; const d=m.jornada[currentEtapaIdx].meses[currentMesJornada]; d.subtitulo=document.getElementById('etapa-subtitulo').value; d.feedback=document.getElementById('etapa-feedback').value; saveDB(); closeModal('modalEtapa'); carregarJornada(); }
-function renderGaleriaEtapa(f){ document.getElementById('galeria-etapa').innerHTML=(!f||f.length===0)?'<small>Sem fotos.</small>':f.map(x=>`<img src="${x}" style="height:50px; border-radius:4px; cursor:pointer;" onclick="verFotoGrande('${x}')">`).join(''); }
+function renderGaleriaEtapa(f){ document.getElementById('galeria-etapa').innerHTML=(!f||f.length===0)?'<small style="color:var(--text-light);">Nenhuma foto anexada.</small>':f.map(x=>`<img src="${x}" style="height:60px; border-radius:8px; cursor:pointer; border: 2px solid var(--accent-gold);" onclick="verFotoGrande('${x}')">`).join(''); }
 function verFotoGrande(src){ document.getElementById('foto-expandida').src=src; openModal('modalFoto'); }
 
 function gerarCertificado(){
@@ -1207,11 +1249,11 @@ function renderFinanceiro(){
         const v = parseFloat(f.valor); 
         if(f.tipo === 'receita') r += v; else d += v;
         const nomeVinculo = f.mentoradaId ? (db.mentoradas.find(m=>m.id===f.mentoradaId)?.nome || '-') : 'Geral';
-        return `<div style="padding:15px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
-            <div><span style="font-weight:bold; display:block;">${f.desc}</span><span style="font-size:0.8rem; color:#666;">${nomeVinculo} • ${f.metodo||'-'} • ${f.vencimento?f.vencimento.split('-').reverse().join('/'):'-'}</span></div>
-            <div style="display:flex; gap:10px; align-items:center;"><span style="color:${f.tipo==='receita'?'green':'red'}; font-weight:bold;">R$ ${v.toFixed(2)}</span>
-            <button class="btn-icon" style="width:24px;height:24px;font-size:0.7rem;" onclick="editFin(${f.id})"><i class="fas fa-edit"></i></button>
-            <button class="btn-icon" style="width:24px;height:24px;font-size:0.7rem;color:red;border-color:red;" onclick="delFin(${f.id})"><i class="fas fa-trash"></i></button></div>
+        return `<div style="padding:15px; border-bottom:1px dashed rgba(0,0,0,0.06); display:flex; justify-content:space-between; align-items:center;">
+            <div><span style="font-weight:bold; display:block;">${f.desc}</span><span style="font-size:0.8rem; color:var(--text-light);">${nomeVinculo} • ${f.metodo||'-'} • ${f.vencimento?f.vencimento.split('-').reverse().join('/'):'-'}</span></div>
+            <div style="display:flex; gap:10px; align-items:center;"><span style="color:${f.tipo==='receita'?'var(--success)':'var(--danger)'}; font-weight:bold; font-size:1.1rem;">R$ ${v.toFixed(2)}</span>
+            <button class="btn-icon" style="width:28px;height:28px;font-size:0.8rem;" onclick="editFin(${f.id})"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon" style="width:28px;height:28px;font-size:0.8rem;color:var(--danger);background:rgba(239,68,68,0.05);" onclick="delFin(${f.id})"><i class="fas fa-trash"></i></button></div>
         </div>`;
     }).join('');
     
